@@ -382,8 +382,8 @@ function SidebarLink({
         style={{
           color: item.color,
           background: "var(--fp-icon-tile)",
-          borderColor: `${item.color}80`,
-          boxShadow: `inset 0 1px 0 rgba(255,255,255,0.06), 0 0 0 1px ${item.color}26, 0 4px 10px -5px ${item.color}`,
+          borderColor: `${item.color}59`,
+          boxShadow: `inset 0 1px 0 rgba(255,255,255,0.06), 0 0 0 1px ${item.color}1a, 0 4px 10px -5px ${item.color}b3`,
         }}
       >
         <Icon className="size-[17px]" />

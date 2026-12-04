@@ -851,8 +851,8 @@ function Kpi({
     <div
       className="glass relative overflow-hidden rounded-[18px] p-4"
       style={{
-        backgroundImage: `linear-gradient(135deg, ${color}38 0%, transparent 70%)`,
-        boxShadow: `0 22px 40px -22px ${color}b0, 0 14px 28px -16px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px ${color}33`,
+        backgroundImage: `linear-gradient(135deg, ${color}24 0%, transparent 70%)`,
+        boxShadow: `0 22px 40px -22px ${color}70, 0 14px 28px -16px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px ${color}24`,
       }}
     >
       <div className="flex items-start gap-4">
@@ -860,7 +860,7 @@ function Kpi({
           className="flex size-14 shrink-0 items-center justify-center rounded-2xl text-white"
           style={{
             background: `linear-gradient(135deg, ${color}, ${color}a6)`,
-            boxShadow: `0 12px 24px -6px ${color}, inset 0 1px 0 rgba(255,255,255,0.35)`,
+            boxShadow: `0 10px 20px -8px ${color}cc, inset 0 1px 0 rgba(255,255,255,0.35)`,
           }}
         >
           <Icono className="size-7">{icono}</Icono>
@@ -880,29 +880,6 @@ function Kpi({
           <p className="mt-2 text-sm text-fp-dim">{detalle}</p>
         </div>
       </div>
-      {/* Línea decorativa de tendencia (sin datos) */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 120 40"
-        fill="none"
-        stroke={color}
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="pointer-events-none absolute bottom-3 right-4 h-9 w-28 overflow-visible"
-      >
-        {/* Resplandor y sombra de la línea */}
-        <path
-          d="M2 30c14 6 20-14 34-8s18 8 30-4 20-14 32-14 14 0 20-4"
-          strokeWidth="6"
-          opacity="0.35"
-          style={{ filter: "blur(4px)" }}
-        />
-        <path
-          d="M2 30c14 6 20-14 34-8s18 8 30-4 20-14 32-14 14 0 20-4"
-          style={{ filter: `drop-shadow(0 8px 6px ${color}99)` }}
-        />
-      </svg>
     </div>
   );
 }

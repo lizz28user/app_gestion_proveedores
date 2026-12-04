@@ -1,10 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useSession } from "@/lib/use-session";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { cargarIncidencias } from "@/lib/incidencias-proveedores";
+import { puedeAccesarRuta, type Rol } from "@/lib/permissions";
+
+const RUTA_INCIDENCIAS = "/agendamientos/incidencias-de-proveedores";
 
 type HeaderProps = {
   onOpenMobileSidebar: () => void;
@@ -81,7 +86,11 @@ export function Header({
   const [busqueda, setBusqueda] = useState("");
   const [hora, setHora] = useState<string | null>(null);
   const [fechaHoy, setFechaHoy] = useState<string | null>(null);
+  const [incidenciasAbiertas, setIncidenciasAbiertas] = useState(0);
   const colorRuta = colorDeRuta(pathname);
+  const puedeVerIncidencias = usuario
+    ? puedeAccesarRuta(usuario.rol as Rol, RUTA_INCIDENCIAS)
+    : false;
   const meta =
     PAGE_META[pathname] ??
     (pathname.startsWith("/garita/gestion-recepcion/")
@@ -109,6 +118,13 @@ export function Header({
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  // Conteo de incidencias abiertas (se refresca al navegar entre pantallas).
+  useEffect(() => {
+    setIncidenciasAbiertas(
+      cargarIncidencias().filter((i) => i.estado !== "Resuelta").length,
+    );
+  }, [pathname]);
 
   function buscar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -229,13 +245,32 @@ export function Header({
           {hora ?? "--:--:--"}
         </span>
 
-        <button
-          type="button"
-          aria-label="Notificaciones"
-          className="relative inline-flex size-10 items-center justify-center rounded-xl border border-fp-line bg-fp-surface text-fp-dim transition-colors hover:border-fp-line-strong hover:text-fp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <BellIcon className="size-[18px]" />
-        </button>
+        {puedeVerIncidencias ? (
+          <Link
+            href={RUTA_INCIDENCIAS}
+            aria-label={
+              incidenciasAbiertas > 0
+                ? `Notificaciones: ${incidenciasAbiertas} incidencia${incidenciasAbiertas === 1 ? "" : "s"} abierta${incidenciasAbiertas === 1 ? "" : "s"}`
+                : "Notificaciones: sin incidencias abiertas"
+            }
+            title={
+              incidenciasAbiertas > 0
+                ? `${incidenciasAbiertas} incidencia${incidenciasAbiertas === 1 ? "" : "s"} abierta${incidenciasAbiertas === 1 ? "" : "s"}`
+                : "Sin incidencias abiertas"
+            }
+            className="relative inline-flex size-10 items-center justify-center rounded-xl border border-fp-line bg-fp-surface text-fp-dim transition-colors hover:border-fp-line-strong hover:text-fp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <BellIcon className="size-[18px]" />
+            {incidenciasAbiertas > 0 ? (
+              <span
+                aria-hidden="true"
+                className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#F02615] px-1 text-[10px] font-bold leading-[18px] text-white shadow-[0_0_0_2px_var(--glass-bar)]"
+              >
+                {incidenciasAbiertas > 99 ? "99+" : incidenciasAbiertas}
+              </span>
+            ) : null}
+          </Link>
+        ) : null}
 
         <span
           title={`${nombreCompleto}${usuario ? ` · ${usuario.rol}` : ""}`}

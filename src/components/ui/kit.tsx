@@ -246,8 +246,8 @@ export function Indicador({
     <div
       className={`glass relative flex min-w-0 flex-col overflow-hidden rounded-2xl p-4 sm:p-5 ${alerta ? "!border-[#FAB701]/55" : ""}`}
       style={{
-        backgroundImage: `linear-gradient(135deg, ${color}38 0%, transparent 70%)`,
-        boxShadow: `0 22px 40px -22px ${color}b0, 0 14px 28px -16px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px ${color}33`,
+        backgroundImage: `linear-gradient(135deg, ${color}24 0%, transparent 70%)`,
+        boxShadow: `0 22px 40px -22px ${color}70, 0 14px 28px -16px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px ${color}24`,
       }}
     >
       <p className="flex items-start justify-between gap-2 text-[11px] font-bold uppercase leading-tight tracking-[0.14em] text-fp-dim">
@@ -255,7 +255,7 @@ export function Indicador({
         <span
           aria-hidden="true"
           className="mt-0.5 size-2.5 shrink-0 rotate-45 rounded-[2px]"
-          style={{ background: color, boxShadow: `0 0 12px ${color}` }}
+          style={{ background: color, boxShadow: `0 0 8px ${color}80` }}
         />
       </p>
       <p className="mt-3 text-[28px] font-extrabold leading-none tracking-tight text-fp-ink tabular-nums sm:text-[34px]">

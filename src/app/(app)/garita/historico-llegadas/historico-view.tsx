@@ -7,6 +7,7 @@ import {
   type HistoricoArrival,
 } from "@/lib/historico-service";
 import { usePermisos } from "@/lib/use-permisos";
+import { Paginador, usePaginacion } from "@/components/datos-maestros/ui";
 
 import {
   AvisoBanner,
@@ -64,6 +65,8 @@ export function HistoricoView() {
   const filtrados = useMemo(() => {
     return data;
   }, [data]);
+
+  const { visibles, ...paginacion } = usePaginacion(filtrados, 50);
 
   async function borrarRegistro(row: HistoricoArrival) {
     if (!permisos.eliminar) return;
@@ -227,7 +230,7 @@ export function HistoricoView() {
                   </td>
                 </tr>
               ) : (
-                filtrados.map((row) => (
+                visibles.map((row) => (
                   <tr key={row.id} className="transition-colors hover:bg-fp-surface">
                     <td className={`${TABLA_TD} whitespace-nowrap tabular-nums`}>{row.fecha ?? "—"}</td>
                     <td className={`${TABLA_TD} font-mono text-xs text-fp-dim`}>{row.ruc}</td>
@@ -263,6 +266,7 @@ export function HistoricoView() {
             </tbody>
           </table>
         </div>
+        {!loading ? <Paginador {...paginacion} /> : null}
       </Panel>
     </Pagina>
   );
