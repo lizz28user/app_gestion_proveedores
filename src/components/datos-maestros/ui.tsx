@@ -1,165 +1,51 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { buscarProducto, verificarPasswordAdmin, type Producto } from "@/lib/catalogo";
+import {
+  BOTON_PELIGRO,
+  BOTON_PRIMARIO,
+  BOTON_SECUNDARIO,
+  CAMPO,
+  Encabezado as EncabezadoKit,
+  Modal,
+} from "@/components/ui/kit";
 
-export const CAMPO =
-  "h-11 w-full rounded-xl border border-fp-line-strong bg-fp-surface px-3 text-sm text-fp-ink placeholder:text-fp-faint transition-colors focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/15 disabled:opacity-60";
-
-export const BOTON_PRIMARIO =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#F02615] px-4 text-sm font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_-12px_rgba(240,38,21,0.95)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/30 disabled:cursor-not-allowed disabled:opacity-50";
-
-export const BOTON_SECUNDARIO =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-fp-line-strong bg-fp-surface px-4 text-sm font-semibold text-fp-ink transition hover:bg-fp-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
-
-export const BOTON_PELIGRO =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#F02615]/40 bg-[#F02615]/10 px-4 text-sm font-semibold text-[#F02615] transition hover:bg-[#F02615]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F02615]/40 disabled:cursor-not-allowed disabled:opacity-50";
+// Las piezas comunes viven en el kit de diseño; se re-exportan para las vistas existentes.
+export {
+  AvisoBanner,
+  BOTON_PELIGRO,
+  BOTON_PRIMARIO,
+  BOTON_SECUNDARIO,
+  CAMPO,
+  Chip,
+  EstadoBadge,
+  Indicador,
+  GrillaIndicadores,
+  Modal,
+  Pagina,
+  Panel,
+  TABLA,
+  TABLA_TD,
+  TABLA_TH,
+  Vacio,
+  useAviso,
+} from "@/components/ui/kit";
+export type { Aviso } from "@/components/ui/kit";
 
 /** Encabezado de pantalla del módulo Datos maestros. */
 export function Encabezado({
-  titulo,
-  descripcion,
-  acciones,
   modulo = "Datos maestros",
+  ...props
 }: {
   titulo: string;
   descripcion: string;
   acciones?: ReactNode;
+  meta?: ReactNode;
   modulo?: string;
 }) {
-  return (
-    <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-      <div>
-        <p className="eyebrow">{modulo}</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-fp-ink sm:text-3xl">{titulo}</h1>
-        {/* La descripción se conserva como texto accesible, sin mostrarse. */}
-        <p className="sr-only">{descripcion}</p>
-      </div>
-      {acciones ? <div className="flex flex-wrap gap-2">{acciones}</div> : null}
-    </header>
-  );
-}
-
-export function Indicador({
-  etiqueta,
-  valor,
-  detalle,
-  color,
-  alerta = false,
-}: {
-  etiqueta: string;
-  valor: number | string;
-  detalle?: string;
-  color: string;
-  alerta?: boolean;
-}) {
-  return (
-    <div
-      className={`glass relative overflow-hidden rounded-2xl p-4 ${alerta ? "!border-[#F02615]/45" : ""}`}
-      style={{
-        backgroundImage: `linear-gradient(135deg, ${color}38 0%, transparent 70%)`,
-        boxShadow: `0 22px 40px -22px ${color}b0, 0 14px 28px -16px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px ${color}33`,
-      }}
-    >
-      <p className="flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[0.16em] text-fp-dim">
-        {etiqueta}
-        <span
-          aria-hidden="true"
-          className="size-2.5 rotate-45 rounded-[2px]"
-          style={{ background: color, boxShadow: `0 0 12px ${color}` }}
-        />
-      </p>
-      <p
-        className={`mt-2 text-[28px] font-extrabold leading-none tracking-tight tabular-nums ${alerta ? "text-[#F02615]" : "text-fp-ink"}`}
-      >
-        {typeof valor === "number" ? valor.toLocaleString("es-PE") : valor}
-      </p>
-      {detalle ? <p className="mt-1.5 text-xs text-fp-faint">{detalle}</p> : null}
-    </div>
-  );
-}
-
-export type Aviso = { tipo: "exito" | "error"; texto: string } | null;
-
-export function AvisoBanner({ aviso }: { aviso: Aviso }) {
-  if (!aviso) return null;
-  return (
-    <div
-      role={aviso.tipo === "error" ? "alert" : "status"}
-      className={`rounded-xl border px-4 py-3 text-sm font-medium ${
-        aviso.tipo === "exito"
-          ? "border-[#2FBF71]/35 bg-[#2FBF71]/10 text-fp-ink"
-          : "border-[#F02615]/40 bg-[#F02615]/10 text-fp-ink"
-      }`}
-    >
-      {aviso.texto}
-    </div>
-  );
-}
-
-/** Hook para avisos que desaparecen solos. */
-export function useAviso(): [Aviso, (aviso: Aviso) => void] {
-  const [aviso, setAviso] = useState<Aviso>(null);
-  useEffect(() => {
-    if (!aviso) return;
-    const id = window.setTimeout(() => setAviso(null), 5000);
-    return () => window.clearTimeout(id);
-  }, [aviso]);
-  return [aviso, setAviso];
-}
-
-export function Modal({
-  titulo,
-  onCerrar,
-  children,
-  ancho = "max-w-lg",
-}: {
-  titulo: string;
-  onCerrar: () => void;
-  children: ReactNode;
-  ancho?: string;
-}) {
-  const tituloId = useId();
-  useEffect(() => {
-    function teclado(event: KeyboardEvent) {
-      if (event.key === "Escape") onCerrar();
-    }
-    document.addEventListener("keydown", teclado);
-    return () => document.removeEventListener("keydown", teclado);
-  }, [onCerrar]);
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        aria-label="Cerrar"
-        onClick={onCerrar}
-        className="absolute inset-0 cursor-default bg-black/55 backdrop-blur-sm"
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={tituloId}
-        className={`glass relative max-h-[90vh] w-full ${ancho} overflow-y-auto rounded-[20px] !bg-[var(--drawer)] p-6`}
-      >
-        <div className="mb-5 flex items-start justify-between gap-4">
-          <h2 id={tituloId} className="text-lg font-extrabold tracking-tight text-fp-ink">
-            {titulo}
-          </h2>
-          <button
-            type="button"
-            onClick={onCerrar}
-            aria-label="Cerrar"
-            className="inline-flex size-8 items-center justify-center rounded-lg text-fp-faint transition hover:bg-fp-surface hover:text-fp-ink"
-          >
-            ×
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
+  return <EncabezadoKit modulo={modulo} {...props} />;
 }
 
 /** Pide la contraseña del Administrador y la verifica en el servidor. */
@@ -314,24 +200,6 @@ export function CampoSku({
         </dl>
       ) : null}
     </div>
-  );
-}
-
-const ESTADO_COLORES: Record<string, { fondo: string; texto: string }> = {
-  Pendiente: { fondo: "rgba(250,183,1,0.15)", texto: "#b07d00" },
-  "En Proceso": { fondo: "rgba(127,178,255,0.18)", texto: "#3f74c9" },
-  Resuelta: { fondo: "rgba(47,191,113,0.15)", texto: "#1f9d5b" },
-};
-
-export function EstadoBadge({ estado }: { estado: string }) {
-  const color = ESTADO_COLORES[estado] ?? { fondo: "var(--fp-surface)", texto: "inherit" };
-  return (
-    <span
-      className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold"
-      style={{ background: color.fondo, color: color.texto }}
-    >
-      {estado}
-    </span>
   );
 }
 

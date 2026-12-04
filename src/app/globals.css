@@ -37,6 +37,8 @@
     --fp-surface: rgba(255, 255, 255, 0.07);
     --fp-surface-hover: rgba(255, 255, 255, 0.11);
     --fp-sunken: rgba(0, 0, 0, 0.16);
+    --fp-icon-tile: #15171a;
+    --fp-head-bg: #14161b;
     --fp-line: rgba(255, 255, 255, 0.13);
     --fp-line-strong: rgba(255, 255, 255, 0.22);
     --fp-track: rgba(255, 255, 255, 0.14);
@@ -47,7 +49,7 @@
     --glass-edge: rgba(255, 255, 255, 0.15);
     --glass-highlight: rgba(255, 255, 255, 0.2);
     --glass-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.8);
-    --glass-bar: rgba(26, 27, 34, 0.6);
+    --glass-bar: rgba(26, 27, 34, 0.96);
     --drawer: rgba(26, 27, 34, 0.96);
 
     --page: #181920;
@@ -71,8 +73,8 @@
     --popover-foreground: 240 3% 10%;
     --muted: 220 6% 80%;
     --muted-foreground: 220 2% 25%;
-    --border: 0 0% 0% / 0.1;
-    --input: 0 0% 0% / 0.16;
+    --border: 0 0% 0% / 0.22;
+    --input: 0 0% 0% / 0.32;
 
     --fp-ink-rgb: 22 22 24;
     --fp-dim-rgb: 61 62 64;
@@ -80,17 +82,20 @@
     --fp-surface: rgba(255, 255, 255, 0.5);
     --fp-surface-hover: rgba(255, 255, 255, 0.72);
     --fp-sunken: rgba(255, 255, 255, 0.42);
-    --fp-line: rgba(0, 0, 0, 0.1);
-    --fp-line-strong: rgba(0, 0, 0, 0.18);
-    --fp-track: rgba(0, 0, 0, 0.09);
+    --fp-icon-tile: #eef0f3;
+    --fp-head-bg: #eceef1;
+    /* Líneas negras: bordes, separadores y tablas bien marcados */
+    --fp-line: rgba(0, 0, 0, 0.2);
+    --fp-line-strong: rgba(0, 0, 0, 0.34);
+    --fp-track: rgba(0, 0, 0, 0.12);
 
     --glass: rgba(255, 255, 255, 0.5);
     --glass-strong: rgba(255, 255, 255, 0.72);
     --glass-weak: rgba(255, 255, 255, 0.38);
-    --glass-edge: rgba(255, 255, 255, 0.75);
+    --glass-edge: rgba(0, 0, 0, 0.26);
     --glass-highlight: rgba(255, 255, 255, 0.9);
     --glass-shadow: 0 18px 44px -24px rgba(30, 30, 40, 0.35);
-    --glass-bar: rgba(232, 233, 236, 0.62);
+    --glass-bar: rgba(232, 233, 236, 0.97);
     --drawer: rgba(232, 233, 236, 0.97);
 
     --page: #d4d6da;
@@ -123,6 +128,8 @@
     --fp-surface: rgba(255, 255, 255, 0.7);
     --fp-surface-hover: rgba(255, 255, 255, 0.95);
     --fp-sunken: rgba(245, 242, 239, 0.75);
+    --fp-icon-tile: #565a5f;
+    --fp-head-bg: #fbfafa;
     --fp-line: rgba(0, 0, 0, 0.08);
     --fp-line-strong: rgba(0, 0, 0, 0.15);
     --fp-track: rgba(0, 0, 0, 0.07);
@@ -133,7 +140,7 @@
     --glass-edge: rgba(0, 0, 0, 0.06);
     --glass-highlight: rgba(255, 255, 255, 1);
     --glass-shadow: 0 16px 40px -24px rgba(60, 30, 20, 0.22);
-    --glass-bar: rgba(255, 255, 255, 0.7);
+    --glass-bar: rgba(255, 255, 255, 0.97);
     --drawer: rgba(255, 255, 255, 0.97);
 
     --page: #f5f2ef;
@@ -1001,3 +1008,28 @@ html.fp main [role="progressbar"] > div {
 /* El icono del header reemplaza al rombo del titulo */
 html.fp header.glass-bar h1 { padding-left: 0; }
 html.fp header.glass-bar h1::before { display: none; }
+/* ── Tema gris: los logos e íconos de color necesitan sombra para no verse apagados ── */
+html.theme-gris img[src*="/brand/"]:not([src*="fondo"]):not([src*="almacen"]) {
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.32))
+    drop-shadow(0 8px 16px rgba(0, 0, 0, 0.16)) saturate(1.2) contrast(1.06);
+}
+/* Recuadros de color del menú, del encabezado y de los paneles */
+/* Íconos del menú (tema gris): círculo claro elevado, con el aro y el trazo de color */
+html.theme-gris nav a > span[aria-hidden="true"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.12),
+    0 6px 14px -6px rgba(0, 0, 0, 0.3) !important;
+}
+html.theme-gris header.glass-bar span[aria-hidden="true"][style],
+html.theme-gris main [class*="bg-gradient-to-br"][class*="from-[#F02615]"],
+html.theme-gris main span[aria-hidden="true"][class*="rounded-xl"][style] {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 6px 14px -6px rgba(0, 0, 0, 0.4) !important;
+  filter: saturate(1.45) contrast(1.08);
+}
+html.theme-gris header.glass-bar span[aria-hidden="true"][style] svg,
+html.theme-gris main [class*="bg-gradient-to-br"][class*="from-[#F02615]"] svg {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+/* Rombos de color de los indicadores y avatar */
+html.theme-gris main span[aria-hidden="true"][class*="rotate-45"] {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)) saturate(1.3);
+}

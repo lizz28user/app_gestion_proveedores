@@ -263,21 +263,22 @@ export default function UsuariosPage() {
     return (
       <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-slate-100 dark:bg-zinc-950 p-4 sm:p-6">
         <div className="text-center">
-          <p className="text-sm text-slate-500 dark:text-zinc-400">Cargando usuarios…</p>
+          <p className="text-sm text-fp-dim">Cargando usuarios…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="-m-4 min-h-[calc(100vh-4rem)] bg-slate-100 p-4 dark:bg-zinc-950 sm:-m-6 sm:p-6 lg:-m-8 lg:p-8">
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="contents">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5">
+        <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50 sm:text-3xl">
+            <p className="eyebrow">Administración</p>
+            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-fp-ink sm:text-[28px] sm:leading-tight">
               Gestión de usuarios
             </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+            <p className="sr-only">
               Crea usuarios, asigna roles, restablece contraseñas y activa o desactiva cuentas.
             </p>
           </div>
@@ -289,9 +290,9 @@ export default function UsuariosPage() {
               resetForm();
               setModalOpen(true);
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm transition focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 bg-[#F02615] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_-12px_rgba(240,38,21,0.95)] hover:brightness-110 focus-visible:ring-4 focus-visible:ring-[#F02615]/30"
           >
-            <span className="text-red-400">+</span> Nuevo usuario
+            <span aria-hidden="true" className="text-base leading-none">+</span> Nuevo usuario
           </button>
         </header>
 
@@ -308,43 +309,43 @@ export default function UsuariosPage() {
         )}
 
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-200">
+          <div className="rounded-xl border border-[#F02615]/40 bg-[#F02615]/10 px-4 py-3 text-sm font-medium text-fp-ink">
             {error}
           </div>
         )}
 
         <div className="flex-1 min-w-0">
-          <div className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900 overflow-hidden">
+          <div className="glass rounded-2xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <caption className="sr-only">Listado de usuarios del sistema</caption>
                 <thead>
-                  <tr className="bg-slate-100 text-slate-900 dark:bg-zinc-800 dark:text-zinc-100">
-                    <th scope="col" className="px-5 py-3 font-bold">DNI</th>
-                    <th scope="col" className="px-5 py-3 font-bold">Nombre completo</th>
-                    <th scope="col" className="px-5 py-3 font-bold">Rol</th>
-                    <th scope="col" className="px-5 py-3 font-bold">Estado</th>
-                    <th scope="col" className="px-5 py-3 font-bold">Cambiar clave</th>
-                    <th scope="col" className="px-5 py-3 font-bold text-center">Acciones</th>
+                  <tr className="">
+                    <th scope="col" className="whitespace-nowrap border-b border-fp-line px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-fp-faint">DNI</th>
+                    <th scope="col" className="whitespace-nowrap border-b border-fp-line px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-fp-faint">Nombre completo</th>
+                    <th scope="col" className="whitespace-nowrap border-b border-fp-line px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-fp-faint">Rol</th>
+                    <th scope="col" className="whitespace-nowrap border-b border-fp-line px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-fp-faint">Estado</th>
+                    <th scope="col" className="whitespace-nowrap border-b border-fp-line px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-fp-faint">Cambiar clave</th>
+                    <th scope="col" className="whitespace-nowrap border-b border-fp-line px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-fp-faint text-center">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+                <tbody className="divide-y divide-[var(--fp-line)]">
                   {usuarios.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-5 py-10 text-center text-sm text-slate-500 dark:text-zinc-400">
+                      <td colSpan={6} className="px-5 py-10 text-center text-sm text-fp-dim">
                         No hay usuarios registrados.
                       </td>
                     </tr>
                   ) : (
                     usuarios.map((usuario) => (
-                      <tr key={usuario.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/70 dark:border-zinc-800 dark:hover:bg-zinc-800/50">
-                        <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300 font-mono">
+                      <tr key={usuario.id} className="transition-colors hover:bg-fp-surface">
+                        <td className="border-b border-fp-line px-4 py-3 text-fp-ink font-mono">
                           {usuario.dni}
                         </td>
-                        <td className="px-5 py-3.5 font-medium text-slate-800 dark:text-zinc-200">
+                        <td className="border-b border-fp-line px-4 py-3 font-medium text-fp-ink">
                           {usuario.nombres} {usuario.apellidos}
                         </td>
-                        <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300">
+                        <td className="border-b border-fp-line px-4 py-3 text-fp-ink">
                           <span
                             className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
                               ROL_CLASSES[usuario.rol] ?? ""
@@ -353,7 +354,7 @@ export default function UsuariosPage() {
                             {ROL_LABELS[usuario.rol] ?? usuario.rol}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300">
+                        <td className="border-b border-fp-line px-4 py-3 text-fp-ink">
                           <span
                             className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
                               ESTADO_CLASSES[usuario.estado] ?? ""
@@ -362,14 +363,14 @@ export default function UsuariosPage() {
                             {ESTADO_LABELS[usuario.estado] ?? usuario.estado}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300">
+                        <td className="border-b border-fp-line px-4 py-3 text-fp-ink">
                           {usuario.debeCambiarPassword ? (
                             <span className="text-xs text-amber-600 dark:text-amber-400">Sí</span>
                           ) : (
                             <span className="text-xs text-slate-500">No</span>
                           )}
                         </td>
-                        <td className="px-5 py-3.5 text-center">
+                        <td className="border-b border-fp-line px-4 py-3 text-center">
                           <div className="flex items-center justify-center gap-2">
                             <button
                               type="button"
@@ -416,12 +417,12 @@ export default function UsuariosPage() {
         >
           <div
             onClick={() => setModalOpen(false)}
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/55 backdrop-blur-sm"
           />
           <div className="relative w-full max-w-md mx-4 sm:mx-0">
             <div className="rounded-xl border border-slate-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-900 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-zinc-50">
+                <h2 className="text-base font-bold tracking-tight text-fp-ink">
                   {modalMode === "crear" ? "Nuevo usuario" : "Editar usuario"}
                 </h2>
                 <button
@@ -433,10 +434,17 @@ export default function UsuariosPage() {
                 </button>
               </div>
 
-              <form onSubmit={(e) => { e.preventDefault(); modalMode === "crear" ? crearUsuario() : guardarEdicion(); }} className="space-y-4">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (modalMode === "crear") crearUsuario();
+                  else guardarEdicion();
+                }}
+                className="space-y-4"
+              >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
-                    <label className="flex items-center gap-1 text-sm font-medium text-slate-700 dark:text-zinc-300">
+                    <label className="flex items-center gap-1 text-sm font-medium text-fp-ink">
                       DNI <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -446,11 +454,11 @@ export default function UsuariosPage() {
                       value={dni}
                       onChange={(e) => setDni(e.target.value)}
                       placeholder="12345678"
-                      className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:border-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus-visible:border-red-500"
+                      className="h-10 w-full rounded-xl border border-fp-line-strong bg-fp-surface px-3 text-sm text-fp-ink placeholder:text-fp-faint transition-colors focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/15 disabled:opacity-60 aria-invalid:border-[#F02615]"
                     />
                   </div>
                   <div className="flex flex-col gap-2">
-                    <label className="flex items-center gap-1 text-sm font-medium text-slate-700 dark:text-zinc-300">
+                    <label className="flex items-center gap-1 text-sm font-medium text-fp-ink">
                       Nombres <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -458,13 +466,13 @@ export default function UsuariosPage() {
                       value={nombres}
                       onChange={(e) => setNombres(e.target.value)}
                       placeholder="Nombres"
-                      className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:border-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus-visible:border-red-500"
+                      className="h-10 w-full rounded-xl border border-fp-line-strong bg-fp-surface px-3 text-sm text-fp-ink placeholder:text-fp-faint transition-colors focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/15 disabled:opacity-60 aria-invalid:border-[#F02615]"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
-                    <label className="flex items-center gap-1 text-sm font-medium text-slate-700 dark:text-zinc-300">
+                    <label className="flex items-center gap-1 text-sm font-medium text-fp-ink">
                       Apellidos <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -472,17 +480,17 @@ export default function UsuariosPage() {
                       value={apellidos}
                       onChange={(e) => setApellidos(e.target.value)}
                       placeholder="Apellidos"
-                      className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:border-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus-visible:border-red-500"
+                      className="h-10 w-full rounded-xl border border-fp-line-strong bg-fp-surface px-3 text-sm text-fp-ink placeholder:text-fp-faint transition-colors focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/15 disabled:opacity-60 aria-invalid:border-[#F02615]"
                     />
                   </div>
                   <div className="flex flex-col gap-2">
-                    <label className="flex items-center gap-1 text-sm font-medium text-slate-700 dark:text-zinc-300">
+                    <label className="flex items-center gap-1 text-sm font-medium text-fp-ink">
                       Rol <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={rol}
                       onChange={(e) => setRol(e.target.value as Rol)}
-                      className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:border-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus-visible:border-red-500"
+                      className="h-10 w-full rounded-xl border border-fp-line-strong bg-fp-surface px-3 text-sm text-fp-ink placeholder:text-fp-faint transition-colors focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/15 disabled:opacity-60 aria-invalid:border-[#F02615]"
                     >
                       <option value="Auxiliar">Auxiliar / Operario</option>
                       <option value="Supervisor">Supervisor</option>
@@ -495,20 +503,20 @@ export default function UsuariosPage() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
-                    <label className="flex items-center gap-1 text-sm font-medium text-slate-700 dark:text-zinc-300">
+                    <label className="flex items-center gap-1 text-sm font-medium text-fp-ink">
                       Estado <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={estado}
                       onChange={(e) => setEstado(e.target.value as "activo" | "inactivo")}
-                      className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:border-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus-visible:border-red-500"
+                      className="h-10 w-full rounded-xl border border-fp-line-strong bg-fp-surface px-3 text-sm text-fp-ink placeholder:text-fp-faint transition-colors focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/15 disabled:opacity-60 aria-invalid:border-[#F02615]"
                     >
                       <option value="activo">Activo</option>
                       <option value="inactivo">Inactivo</option>
                     </select>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <label className="flex items-center gap-1 text-sm font-medium text-slate-700 dark:text-zinc-300">
+                    <label className="flex items-center gap-1 text-sm font-medium text-fp-ink">
                       Contraseña <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -516,7 +524,7 @@ export default function UsuariosPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder={modalMode === "crear" ? "Contraseña (deja vacío para generar temporal)" : "Nueva contraseña (opcional)"}
-                      className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:border-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus-visible:border-red-500"
+                      className="h-10 w-full rounded-xl border border-fp-line-strong bg-fp-surface px-3 text-sm text-fp-ink placeholder:text-fp-faint transition-colors focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/15 disabled:opacity-60 aria-invalid:border-[#F02615]"
                     />
                     {modalMode === "crear" && (
                       <p className="text-xs text-slate-500 mt-1">
@@ -533,7 +541,7 @@ export default function UsuariosPage() {
                     onChange={(e) => setDebeCambiarPassword(e.target.checked)}
                     className="rounded-red-700 text-red-600 focus:ring-red-600"
                   />
-                  <label htmlFor="debeCambiarPassword" className="text-sm text-slate-600 dark:text-zinc-400">
+                  <label htmlFor="debeCambiarPassword" className="text-sm text-fp-dim">
                     El usuario debe cambiar la contraseña en su primer ingreso
                   </label>
                 </div>
@@ -542,14 +550,14 @@ export default function UsuariosPage() {
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:focus-visible:ring-offset-zinc-900"
+                    className="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm transition focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 border border-fp-line-strong bg-fp-surface font-semibold text-fp-ink hover:bg-fp-surface-hover focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={guardando}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm transition focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 bg-[#F02615] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_-12px_rgba(240,38,21,0.95)] hover:brightness-110 focus-visible:ring-4 focus-visible:ring-[#F02615]/30"
                   >
                     {guardando ? "Guardando…" : modalMode === "crear" ? "Crear usuario" : "Guardar cambios"}
                   </button>

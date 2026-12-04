@@ -125,7 +125,7 @@ export function PencilIcon({ className }: IconProps) {
   );
 }
 
-export function BuildingIcon({ className }: IconProps) {
+export function BuildingIcon({ className = "size-5" }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -134,7 +134,7 @@ export function BuildingIcon({ className }: IconProps) {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="size-5"
+      className={className}
       aria-hidden="true"
     >
       <path d="M3 21h18" />
@@ -144,7 +144,7 @@ export function BuildingIcon({ className }: IconProps) {
   );
 }
 
-export function UsersIcon({ className }: IconProps) {
+export function UsersIcon({ className = "size-5" }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -153,7 +153,7 @@ export function UsersIcon({ className }: IconProps) {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="size-5"
+      className={className}
       aria-hidden="true"
     >
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -181,7 +181,7 @@ export function CalendarIcon({ className }: IconProps) {
   );
 }
 
-export function AwardIcon({ className }: IconProps) {
+export function AwardIcon({ className = "size-5" }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -190,7 +190,7 @@ export function AwardIcon({ className }: IconProps) {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="size-5"
+      className={className}
       aria-hidden="true"
     >
       <circle cx="12" cy="8" r="5" />
@@ -199,7 +199,7 @@ export function AwardIcon({ className }: IconProps) {
   );
 }
 
-export function UserIcon({ className }: IconProps) {
+export function UserIcon({ className = "size-5" }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -208,7 +208,7 @@ export function UserIcon({ className }: IconProps) {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="size-5"
+      className={className}
       aria-hidden="true"
     >
       <circle cx="12" cy="7" r="4" />
@@ -217,7 +217,7 @@ export function UserIcon({ className }: IconProps) {
   );
 }
 
-export function IdCardIcon({ className }: IconProps) {
+export function IdCardIcon({ className = "size-5" }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -226,7 +226,7 @@ export function IdCardIcon({ className }: IconProps) {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="size-5"
+      className={className}
       aria-hidden="true"
     >
       <rect x="2" y="5" width="20" height="14" rx="2" />

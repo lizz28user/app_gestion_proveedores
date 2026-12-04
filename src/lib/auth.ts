@@ -1,4 +1,4 @@
-import { randomBytes, timingSafeEqual } from "crypto";
+import { pbkdf2, randomBytes, timingSafeEqual } from "crypto";
 import { z } from "zod";
 
 const PBKDF2_ITERATIONS = 100_000;
@@ -33,9 +33,7 @@ export async function hashPassword(
 ): Promise<{ hash: string; salt: string }> {
   const salt = randomBytes(16).toString("hex");
   const derived = await new Promise<Buffer>((resolve, reject) => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const crypto = require("crypto");
-    crypto.pbkdf2(
+    pbkdf2(
       password,
       salt,
       PBKDF2_ITERATIONS,
@@ -61,9 +59,8 @@ export async function verifyPassword(
   storedHash: string,
   salt: string,
 ): Promise<boolean> {
-  const crypto = require("crypto");
   return new Promise<boolean>((resolve, reject) => {
-    crypto.pbkdf2(
+    pbkdf2(
       password,
       salt,
       PBKDF2_ITERATIONS,

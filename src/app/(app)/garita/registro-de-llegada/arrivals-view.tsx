@@ -12,7 +12,11 @@ import {
 import { PROVIDERS } from "./providers-data";
 import { SCHEDULE_DATE, SCHEDULED_ARRIVALS } from "./scheduled-arrivals";
 import { guardarLlegadaHistorico } from "@/lib/historico-service";
-import { cargarCitasDelReporte } from "@/lib/citas-del-dia";
+import {
+  cargarCitasDelReporte,
+  ocsPorProveedor,
+  type OrdenCompraIkf,
+} from "@/lib/citas-del-dia";
 import { usePermisos } from "@/lib/use-permisos";
 import { eliminarRecepcionDeLlegada } from "@/components/reception/storage";
 import {
@@ -20,25 +24,52 @@ import {
   normalizeStatus,
   normalizeText,
   todayIso,
-  ARRIVAL_STATUS_CLASSES,
 } from "@/lib/utils";
-
-const STATUS_CLASSES: Record<HomologationStatus, string> = {
-  Vigente:
-    "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
-  Vencida: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
-  "No homologado":
-    "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
-};
+import {
+  AvisoBanner,
+  BOTON_ICONO,
+  BOTON_PRIMARIO,
+  BOTON_SECUNDARIO,
+  Buscador,
+  CAMPO,
+  Chip,
+  Encabezado,
+  EstadoBadge,
+  Indicador,
+  Modal,
+  Pagina,
+  Panel,
+  TABLA,
+  TABLA_TD,
+  TABLA_TH,
+  Vacio,
+} from "@/components/ui/kit";
 import {
   CheckIcon,
+  ClipboardIcon,
   ClockIcon,
   DownloadIcon,
   PencilIcon,
   PlusIcon,
-  SearchIcon,
   XIcon,
 } from "@/components/icons";
+
+/** OCs marcadas como recibidas en el navegador, por día y proveedor. */
+const OCS_RECIBIDAS_KEY = "llegadas-ocs-recibidas";
+
+function leerOcsRecibidas(): Record<string, string[]> {
+  try {
+    const raw = window.localStorage.getItem(OCS_RECIBIDAS_KEY);
+    const datos: unknown = raw ? JSON.parse(raw) : {};
+    return datos && typeof datos === "object" ? (datos as Record<string, string[]>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function claveOcs(fecha: string, ruc: string): string {
+  return `${fecha}|${ruc}`;
+}
 
 export function ArrivalsView() {
   // Agregar llegadas: todos los roles de Garita. Editar una ya registrada: Supervisor y Administrador.
@@ -52,11 +83,17 @@ export function ArrivalsView() {
   const [isSaving, setIsSaving] = useState(false);
   // Citas del día: del Reporte IKF cargado en el Dashboard; si no hay, datos de ejemplo.
   const [reporte, setReporte] = useState<ReturnType<typeof cargarCitasDelReporte>>(null);
+  // Detalle de OC: proveedor cuyo listado de órdenes se está viendo.
+  const [ocRow, setOcRow] = useState<ArrivalRow | null>(null);
+  // OC marcadas como recibidas (por día y proveedor).
+  const [ocsRecibidas, setOcsRecibidas] = useState<Record<string, string[]>>({});
 
   useEffect(() => {
     const cargado = cargarCitasDelReporte();
     setReporte(cargado);
     setDate(cargado?.fecha ?? todayIso());
+
+    setOcsRecibidas(leerOcsRecibidas());
 
     // Búsqueda que llega desde el buscador de la cabecera (?q=…).
     const q = new URLSearchParams(window.location.search).get("q");
@@ -86,6 +123,39 @@ export function ArrivalsView() {
   const citasActivas = reporte?.citas ?? SCHEDULED_ARRIVALS;
   const fechaCitas = reporte?.fecha ?? SCHEDULE_DATE;
   const esEjemplo = reporte === null;
+
+  // Órdenes de compra por proveedor (RUC) según el Reporte IKF asignado.
+  const ocsPorRuc = useMemo(
+    () => (reporte ? ocsPorProveedor(reporte.asignado.filas) : new Map<string, OrdenCompraIkf[]>()),
+    [reporte],
+  );
+
+  // OC recibidas del proveedor abierto en el detalle.
+  const recibidasDe = useCallback(
+    (fecha: string, ruc: string): Set<string> => new Set(ocsRecibidas[claveOcs(fecha, ruc)] ?? []),
+    [ocsRecibidas],
+  );
+
+  // Marca o desmarca una OC como recibida y lo guarda en el navegador.
+  const alternarOcRecibida = useCallback(
+    (fecha: string, ruc: string, oc: string) => {
+      setOcsRecibidas((actual) => {
+        const clave = claveOcs(fecha, ruc);
+        const lista = new Set(actual[clave] ?? []);
+        if (lista.has(oc)) lista.delete(oc);
+        else lista.add(oc);
+        const siguiente = { ...actual, [clave]: [...lista] };
+        if (siguiente[clave].length === 0) delete siguiente[clave];
+        try {
+          window.localStorage.setItem(OCS_RECIBIDAS_KEY, JSON.stringify(siguiente));
+        } catch {
+          // Sin persistencia si localStorage no está disponible.
+        }
+        return siguiente;
+      });
+    },
+    [],
+  );
 
   const rows = useMemo<ArrivalRow[]>(() => {
     // Solo las llegadas registradas en la fecha seleccionada.
@@ -186,6 +256,18 @@ export function ArrivalsView() {
     () => rows.filter((row) => !row.llegada).length,
     [rows],
   );
+
+  // Total de OC del día y cuántas marcadas como recibidas (para el pie).
+  const resumenOcs = useMemo(() => {
+    let total = 0;
+    let recibidas = 0;
+    for (const row of rows) {
+      const ocs = ocsPorRuc.get(row.ruc) ?? [];
+      total += ocs.length;
+      recibidas += (ocsRecibidas[claveOcs(row.fecha ?? date, row.ruc)] ?? []).length;
+    }
+    return { total, recibidas };
+  }, [rows, ocsPorRuc, ocsRecibidas, date]);
 
   const openModal = useCallback(() => {
     setSavedName(null);
@@ -330,45 +412,44 @@ export function ArrivalsView() {
     URL.revokeObjectURL(url);
   }
 
+  const sinDato = <span className="text-fp-faint">—</span>;
+
   return (
-    <div className="-m-4 min-h-[calc(100vh-4rem)] bg-slate-100 p-4 dark:bg-zinc-950 sm:-m-6 sm:p-6 lg:-m-8 lg:p-8">
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4">
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="eyebrow">Garita · {formatearFechaLarga(date)}</p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-fp-ink sm:text-3xl">
-              Llegadas del día
-            </h1>
-            {/* Solo se avisa cuando NO hay agenda real asignada. */}
-            {esEjemplo ? (
-              <p className="mt-2 inline-flex rounded-lg border border-[#FAB701]/40 bg-[#FAB701]/10 px-3 py-1.5 text-sm text-fp-ink">
-                Citas de ejemplo: guarda el Dashboard de citas para usar las del día.
-              </p>
-            ) : null}
-          </div>
+    <>
+      <Pagina>
+        <Encabezado
+          modulo="Garita"
+          titulo="Llegadas del día"
+          meta={
+            <>
+              <Chip>{formatearFechaLarga(date)}</Chip>
+              {pendingCount > 0 ? (
+                <Chip tono="aviso">
+                  <ClockIcon className="size-3.5" />
+                  {pendingCount} por llegar
+                </Chip>
+              ) : null}
+              {/* Solo se avisa cuando NO hay agenda real asignada. */}
+              {esEjemplo ? <Chip tono="aviso">Citas de ejemplo: guarda el Dashboard de citas</Chip> : null}
+            </>
+          }
+          acciones={
+            permisos.crear ? (
+              <button type="button" onClick={openModal} className={BOTON_PRIMARIO}>
+                <PlusIcon className="size-4" />
+                Registrar llegada
+              </button>
+            ) : null
+          }
+        />
 
-          {permisos.crear ? (
-            <button
-              type="button"
-              onClick={openModal}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F02615] px-5 text-sm font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_28px_-10px_rgba(240,38,21,0.95)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/30"
-            >
-              <PlusIcon className="size-4" />
-              Registrar llegada
-            </button>
-          ) : null}
-        </header>
-
-        <section
-          aria-label="Resumen del día"
-          className="grid grid-cols-2 gap-3 lg:grid-cols-5"
-        >
+        <section aria-label="Resumen del día" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
           <Indicador etiqueta="Citas del día" valor={resumen.total} color="#76797B" />
           <Indicador
             etiqueta="Llegadas"
             valor={`${resumen.llegados}/${resumen.total}`}
             color="#7FB2FF"
-            progreso={resumen.total ? resumen.llegados / resumen.total : 0}
+            porcentaje={resumen.total ? (resumen.llegados / resumen.total) * 100 : 0}
           />
           <Indicador etiqueta="Puntuales" valor={resumen.puntuales} color="#2FBF71" />
           <Indicador etiqueta="Tardanzas" valor={resumen.tardanzas} color="#FAB701" />
@@ -376,234 +457,134 @@ export function ArrivalsView() {
             etiqueta="Alertas homologación"
             valor={resumen.alertas}
             color="#F02615"
-            destacado={resumen.alertas > 0}
+            alerta={resumen.alertas > 0}
           />
         </section>
 
         {savedName ? (
-          <div
-            role="status"
-            aria-live="polite"
-            className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
-          >
-            <CheckIcon className="mt-0.5 size-4 shrink-0" />
-            <span>
-              Llegada de <strong>{savedName}</strong> registrada correctamente.
-            </span>
-          </div>
+          <AvisoBanner aviso={{ tipo: "exito", texto: `Llegada de ${savedName} registrada correctamente.` }} />
         ) : null}
 
-        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex flex-col gap-3 border-b border-slate-200 p-4 dark:border-zinc-800 lg:flex-row lg:items-center">
-            <div className="relative w-full lg:max-w-xl">
-              <label htmlFor="arrival-search" className="sr-only">
-                Buscar por RUC, proveedor o conductor
+        <Panel sinPadding titulo={`Registros de llegada (${filtered.length})`}>
+          <div className="flex flex-col gap-3 border-b border-fp-line px-5 py-3 sm:flex-row sm:items-center">
+            <Buscador
+              id="arrival-search"
+              etiqueta="Buscar por RUC, proveedor o conductor"
+              valor={query}
+              onCambio={setQuery}
+              placeholder="Buscar por RUC, proveedor o conductor"
+              className="sm:max-w-md"
+            />
+            <div className="flex gap-2 sm:ml-auto">
+              <label htmlFor="arrival-date" className="sr-only">
+                Fecha de los registros
               </label>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400 dark:text-zinc-500"
-              >
-                <SearchIcon className="size-4" />
-              </span>
               <input
-                id="arrival-search"
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Buscar por RUC, proveedor o conductor"
-                className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus-visible:border-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus-visible:border-red-500"
+                id="arrival-date"
+                type="date"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+                className={`${CAMPO} w-auto tabular-nums`}
               />
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:ml-auto">
-              <div>
-                <label htmlFor="arrival-date" className="sr-only">
-                  Fecha de los registros
-                </label>
-                <input
-                  id="arrival-date"
-                  type="date"
-                  value={date}
-                  onChange={(event) => setDate(event.target.value)}
-                  className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 focus-visible:border-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:[color-scheme:dark] sm:w-48"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={handleExport}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-red-700 px-4 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-red-500 dark:text-red-400 dark:hover:bg-red-500/10 dark:focus-visible:ring-offset-zinc-900"
-              >
+              <button type="button" onClick={handleExport} className={BOTON_SECUNDARIO}>
                 <DownloadIcon className="size-4" />
                 Exportar
               </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 px-5 py-4">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
-              Registros de llegada
-            </h2>
-            <span
-              aria-hidden="true"
-              className="h-6 w-px bg-slate-300 dark:bg-zinc-700"
-            />
-            <p
-              aria-live="polite"
-              className="text-sm text-slate-500 dark:text-zinc-400"
-            >
-              {filtered.length} {filtered.length === 1 ? "registro" : "registros"}
-            </p>
-            {pendingCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
-                <ClockIcon className="size-3.5" />
-                {pendingCount} pendiente{pendingCount === 1 ? "" : "s"}
-              </span>
-            ) : null}
-          </div>
-
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1400px] border-collapse text-left text-sm">
+            <table className={`${TABLA} min-w-[1200px]`}>
               <caption className="sr-only">
-                Registros de llegada de proveedores con RUC, nombre del
-                proveedor, hora solicitada, llegada, estado de llegada, unidades
-                estimadas, conductor, licencia, placa y estado de homologación.
+                Registros de llegada de proveedores con RUC, nombre del proveedor, hora solicitada, llegada, estado de
+                llegada, órdenes de compra que llegan, conductor, licencia, placa y estado de homologación.
               </caption>
               <thead>
-                <tr className="bg-slate-100 text-slate-900 dark:bg-zinc-800 dark:text-zinc-100">
-                  <th scope="col" className="px-5 py-3 font-bold">
-                    RUC
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-bold">
-                    Nombre del proveedor
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-bold">
-                    Hora solicitada
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-bold">
-                    Llegada
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-bold">
-                    Estado de llegada
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-bold">
-                    Unidades estimadas
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-bold">
-                    Nombre del conductor
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-bold">
-                    Licencia
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-bold">
-                    Placa
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-bold">
-                    Homologación
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-bold">
-                    Acción
-                  </th>
+                <tr>
+                  <th scope="col" className={TABLA_TH}>RUC</th>
+                  <th scope="col" className={TABLA_TH}>Proveedor</th>
+                  <th scope="col" className={TABLA_TH}>Hora cita</th>
+                  <th scope="col" className={TABLA_TH}>Llegada</th>
+                  <th scope="col" className={TABLA_TH}>Estado</th>
+                  <th scope="col" className={`${TABLA_TH} text-center`}>OC que llegan</th>
+                  <th scope="col" className={TABLA_TH}>Conductor</th>
+                  <th scope="col" className={TABLA_TH}>Licencia</th>
+                  <th scope="col" className={TABLA_TH}>Placa</th>
+                  <th scope="col" className={TABLA_TH}>Homologación</th>
+                  <th scope="col" className={`${TABLA_TH} text-right`}>Acción</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={11}
-                      className="px-5 py-10 text-center text-sm text-slate-500 dark:text-zinc-400"
-                    >
+                    <td colSpan={11} className="px-5 py-10 text-center text-sm text-fp-dim">
                       No se encontraron registros que coincidan con la búsqueda.
                     </td>
                   </tr>
                 ) : (
                   filtered.map((row, index) => (
-                    <tr
-                      key={`${row.ruc}-${row.horaSolicitada}-${index}`}
-                      className="border-b border-slate-100 last:border-0 hover:bg-slate-50/70 dark:border-zinc-800 dark:hover:bg-zinc-800/50"
-                    >
-                      <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300">
-                        {row.ruc}
-                      </td>
-                      <td className="px-5 py-3.5 font-medium text-slate-800 dark:text-zinc-200">
-                        {row.proveedor}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-zinc-300">
-                          <ClockIcon className="size-4 text-slate-500 dark:text-zinc-400" />
-                          <span className="font-semibold">
-                            {row.horaSolicitada}
-                          </span>
-                        </span>
-                      </td>
-                      <td className="px-5 py-3.5">
-                        {row.llegada ? (
-                          <span className="inline-flex items-center gap-1.5 text-slate-800 dark:text-zinc-200">
-                            <ClockIcon className="size-4 text-slate-500 dark:text-zinc-400" />
-                            <span className="font-semibold">{row.llegada}</span>
-                          </span>
-                        ) : (
-                          <span className="text-slate-400 dark:text-zinc-500">
-                            —
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5">
+                    <tr key={`${row.ruc}-${row.horaSolicitada}-${index}`} className="transition-colors hover:bg-fp-surface">
+                      <td className={`${TABLA_TD} font-mono text-xs text-fp-dim`}>{row.ruc}</td>
+                      <td className={`${TABLA_TD} font-semibold`}>{row.proveedor}</td>
+                      <td className={`${TABLA_TD} font-semibold tabular-nums`}>{row.horaSolicitada}</td>
+                      <td className={`${TABLA_TD} font-semibold tabular-nums`}>{row.llegada ?? sinDato}</td>
+                      <td className={TABLA_TD}>
                         {row.estadoLlegada ? (
                           <ArrivalStatusBadge status={row.estadoLlegada} />
                         ) : (
-                          <PendingBadge />
+                          <EstadoBadge
+                            estado="pendiente"
+                            texto={
+                              <>
+                                <ClockIcon className="size-3.5" />
+                                Pendiente
+                              </>
+                            }
+                          />
                         )}
                       </td>
-                      <td className="px-5 py-3.5">
-                        <span className="text-slate-500 dark:text-zinc-500 text-sm">
-                          {row.unidadesEstimadas ?? "—"}
-                        </span>
+                      <td className={`${TABLA_TD} text-center`}>
+                        {(() => {
+                          const ocs = ocsPorRuc.get(row.ruc) ?? [];
+                          if (ocs.length === 0) return sinDato;
+                          const recibidas = recibidasDe(row.fecha ?? date, row.ruc).size;
+                          const completo = recibidas === ocs.length;
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => setOcRow(row)}
+                              className="mx-auto inline-flex items-center gap-1.5 rounded-lg border border-fp-line-strong bg-fp-surface px-2.5 py-1 text-xs font-semibold text-fp-ink transition-colors hover:bg-fp-surface-hover"
+                              title={`Ver las ${ocs.length} órdenes de compra de ${row.proveedor}`}
+                            >
+                              <ClipboardIcon className="size-3.5 text-fp-faint" />
+                              {ocs.length} OC
+                              {recibidas > 0 ? (
+                                <span className={`tabular-nums ${completo ? "text-[#1f9d5b]" : "text-[#a77a00]"}`}>
+                                  · {recibidas}/{ocs.length}
+                                </span>
+                              ) : null}
+                            </button>
+                          );
+                        })()}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300">
-                        {row.conductor ?? (
-                          <span className="text-slate-400 dark:text-zinc-500">
-                            —
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300">
-                        {row.licencia ?? (
-                          <span className="text-slate-400 dark:text-zinc-500">
-                            —
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300">
-                        {row.placa ?? (
-                          <span className="text-slate-400 dark:text-zinc-500">
-                            —
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        {row.homologacion ? (
-                          <StatusBadge status={row.homologacion} />
-                        ) : (
-                          <span className="text-slate-400 dark:text-zinc-500">
-                            —
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5 text-center">
+                      <td className={TABLA_TD}>{row.conductor ?? sinDato}</td>
+                      <td className={`${TABLA_TD} font-mono text-xs`}>{row.licencia ?? sinDato}</td>
+                      <td className={`${TABLA_TD} font-mono text-xs`}>{row.placa ?? sinDato}</td>
+                      <td className={TABLA_TD}>{row.homologacion ? <StatusBadge status={row.homologacion} /> : sinDato}</td>
+                      <td className={`${TABLA_TD} text-right`}>
                         {/* Sin llegada: registrar (agregar). Con llegada: editar. */}
                         {row.llegada ? (
                           permisos.editar || permisos.eliminar ? (
-                            <div className="flex items-center justify-center gap-1">
+                            <div className="flex items-center justify-end gap-2">
                               {permisos.editar ? (
                                 <button
                                   type="button"
                                   onClick={() => openEdit(row)}
                                   aria-label={`Editar llegada de ${row.proveedor}`}
                                   title="Editar llegada"
-                                  className="inline-flex size-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                                  className={BOTON_ICONO}
                                 >
-                                  <PencilIcon className="size-5" />
+                                  <PencilIcon className="size-4" />
                                 </button>
                               ) : null}
                               {permisos.eliminar ? (
@@ -612,15 +593,15 @@ export function ArrivalsView() {
                                   onClick={() => borrarLlegada(row)}
                                   aria-label={`Borrar llegada de ${row.proveedor}`}
                                   title="Borrar llegada"
-                                  className="inline-flex size-10 items-center justify-center rounded-lg text-[#F02615] transition-colors hover:bg-[#F02615]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                                  className={`${BOTON_ICONO} !text-[#F02615] hover:!bg-[#F02615]/10`}
                                 >
-                                  <XIcon className="size-5" />
+                                  <XIcon className="size-4" />
                                 </button>
                               ) : null}
                             </div>
                           ) : (
                             <span
-                              className="text-[11px] font-semibold text-fp-faint"
+                              className="text-xs font-semibold text-fp-faint"
                               title="Solo Supervisor o Administrador pueden editar una llegada registrada"
                             >
                               Registrada
@@ -632,9 +613,10 @@ export function ArrivalsView() {
                             onClick={() => openEdit(row)}
                             aria-label={`Registrar llegada de ${row.proveedor}`}
                             title="Registrar llegada"
-                            className="inline-flex size-10 items-center justify-center rounded-lg text-[#F02615] transition-colors hover:bg-[#F02615]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                            className={BOTON_PRIMARIO}
                           >
-                            <PlusIcon className="size-5" />
+                            <PlusIcon className="size-4" />
+                            Registrar
                           </button>
                         ) : null}
                       </td>
@@ -645,19 +627,19 @@ export function ArrivalsView() {
             </table>
           </div>
 
-          <div className="flex flex-col gap-1 border-t border-slate-200 px-5 py-3 text-xs text-slate-500 dark:border-zinc-800 dark:text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1 px-5 py-3 text-xs text-fp-faint sm:flex-row sm:items-center sm:justify-between">
             <p>
               Mostrando {filtered.length} de {rows.length} registros
             </p>
             <p>
-              {resumen.llegados} llegada{resumen.llegados === 1 ? "" : "s"}{" "}
-              registrada{resumen.llegados === 1 ? "" : "s"} ·{" "}
-              {Math.round(resumen.unidades).toLocaleString("es-PE")} unidades
-              estimadas
+              {resumen.llegados} llegada{resumen.llegados === 1 ? "" : "s"} registrada{resumen.llegados === 1 ? "" : "s"}
+              {resumenOcs.total > 0 ? (
+                <> · {resumenOcs.recibidas}/{resumenOcs.total} OC recibidas</>
+              ) : null}
             </p>
           </div>
-        </section>
-      </div>
+        </Panel>
+      </Pagina>
 
       {isModalOpen ? (
         <ArrivalFormModal
@@ -669,7 +651,105 @@ export function ArrivalsView() {
           onSave={handleSave}
         />
       ) : null}
-    </div>
+
+      {ocRow ? (
+        <OcsDetalle
+          row={ocRow}
+          ocs={ocsPorRuc.get(ocRow.ruc) ?? []}
+          recibidas={recibidasDe(ocRow.fecha ?? date, ocRow.ruc)}
+          puedeMarcar={permisos.crear}
+          onAlternar={(oc) => alternarOcRecibida(ocRow.fecha ?? date, ocRow.ruc, oc)}
+          onCerrar={() => setOcRow(null)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** Lista de órdenes de compra de un proveedor, con marca de recibidas. */
+function OcsDetalle({
+  row,
+  ocs,
+  recibidas,
+  puedeMarcar,
+  onAlternar,
+  onCerrar,
+}: {
+  row: ArrivalRow;
+  ocs: OrdenCompraIkf[];
+  recibidas: Set<string>;
+  puedeMarcar: boolean;
+  onAlternar: (oc: string) => void;
+  onCerrar: () => void;
+}) {
+  const totalUnidades = ocs.reduce((suma, o) => suma + o.unidades, 0);
+  const recibidasUnidades = ocs
+    .filter((o) => recibidas.has(o.oc))
+    .reduce((suma, o) => suma + o.unidades, 0);
+
+  return (
+    <Modal titulo={`OC de ${row.proveedor}`} onCerrar={onCerrar} ancho="max-w-xl">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <Chip>RUC {row.ruc}</Chip>
+        <Chip>Cita {row.horaSolicitada}</Chip>
+        <Chip tono={recibidas.size === ocs.length && ocs.length > 0 ? "exito" : "aviso"}>
+          {recibidas.size}/{ocs.length} recibidas
+        </Chip>
+        <Chip>{totalUnidades.toLocaleString("es-PE")} unidades</Chip>
+      </div>
+
+      {ocs.length === 0 ? (
+        <Vacio titulo="Sin órdenes de compra">
+          Este proveedor no tiene OC en el Reporte IKF del día.
+        </Vacio>
+      ) : (
+        <ul className="divide-y divide-[var(--fp-line)]">
+          {ocs.map((o) => {
+            const recibida = recibidas.has(o.oc);
+            return (
+              <li key={o.oc} className="flex items-center gap-3 py-2.5">
+                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={recibida}
+                    disabled={!puedeMarcar}
+                    onChange={() => onAlternar(o.oc)}
+                    className="size-5 shrink-0 accent-[#2FBF71]"
+                    aria-label={`Marcar la OC ${o.oc} como recibida`}
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate font-mono text-sm font-semibold text-fp-ink">
+                      {o.oc}
+                    </span>
+                    <span className="block text-xs text-fp-dim">
+                      Cita {o.numeroCita || "—"}
+                      {o.horaInicio ? ` · ${o.horaInicio}` : ""}
+                    </span>
+                  </span>
+                </label>
+                <div className="flex shrink-0 items-center gap-3">
+                  <span className="tabular-nums text-sm text-fp-dim">
+                    {o.unidades.toLocaleString("es-PE")} und.
+                  </span>
+                  {recibida ? (
+                    <EstadoBadge estado="Recibido" texto="Recibida" />
+                  ) : (
+                    <EstadoBadge estado="pendiente" texto="Por llegar" />
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {ocs.length > 0 ? (
+        <p className="mt-4 border-t border-fp-line pt-3 text-xs text-fp-faint">
+          Recibidas: {recibidasUnidades.toLocaleString("es-PE")} de{" "}
+          {totalUnidades.toLocaleString("es-PE")} unidades. Se guarda en este navegador.
+        </p>
+      ) : null}
+    </Modal>
   );
 }
 
@@ -677,98 +757,61 @@ function formatearFechaLarga(iso: string): string {
   if (!iso) return "";
   const fecha = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(fecha.getTime())) return iso;
-  return fecha.toLocaleDateString("es-PE", {
+  const texto = fecha.toLocaleDateString("es-PE", {
     weekday: "long",
     day: "2-digit",
     month: "long",
   });
-}
-
-function Indicador({
-  etiqueta,
-  valor,
-  color,
-  progreso,
-  destacado = false,
-}: {
-  etiqueta: string;
-  valor: number | string;
-  color: string;
-  progreso?: number;
-  destacado?: boolean;
-}) {
-  return (
-    <div
-      className={`glass relative overflow-hidden rounded-2xl p-4 ${destacado ? "!border-[#F02615]/50" : ""}`}
-      style={{
-        backgroundImage: `linear-gradient(135deg, ${color}38 0%, transparent 70%)`,
-        boxShadow: `0 22px 40px -22px ${color}b0, 0 14px 28px -16px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px ${color}33`,
-      }}
-    >
-      <p className="flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[0.16em] text-fp-dim">
-        {etiqueta}
-        <span
-          aria-hidden="true"
-          className="size-2.5 rotate-45 rounded-[2px]"
-          style={{ background: color, boxShadow: `0 0 12px ${color}` }}
-        />
-      </p>
-      <p
-        className={`mt-2 text-[28px] font-extrabold leading-none tracking-tight tabular-nums ${destacado ? "text-[#F02615]" : "text-fp-ink"}`}
-      >
-        {valor}
-      </p>
-      {progreso !== undefined ? (
-        <div className="mt-3 h-1 overflow-hidden rounded-full bg-fp-track">
-          <div
-            className="h-full rounded-full transition-[width] duration-700"
-            style={{ width: `${Math.round(progreso * 100)}%`, background: color }}
-          />
-        </div>
-      ) : null}
-    </div>
-  );
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 function ArrivalStatusBadge({ status }: { status: ArrivalStatus }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${ARRIVAL_STATUS_CLASSES[status]}`}
-    >
-      {status === "Puntual" ? (
-        <CheckIcon className="size-3.5" />
-      ) : status === "Tardanza" ? (
-        <ClockIcon className="size-3.5" />
-      ) : (
-        <XIcon className="size-3.5" />
-      )}
-      {status}
-    </span>
-  );
-}
-
-function PendingBadge() {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
-      <ClockIcon className="size-3.5" />
-      Pendiente
-    </span>
+    <EstadoBadge
+      estado={status}
+      texto={
+        <>
+          {status === "Puntual" ? (
+            <CheckIcon className="size-3.5" />
+          ) : status === "Tardanza" ? (
+            <ClockIcon className="size-3.5" />
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-3.5"
+              aria-hidden="true"
+            >
+              <path d="m5 11 7-7 7 7M12 4v16" />
+            </svg>
+          )}
+          {status}
+        </>
+      }
+    />
   );
 }
 
 function StatusBadge({ status }: { status: HomologationStatus }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${STATUS_CLASSES[status]}`}
-    >
-      {status === "Vigente" ? (
-        <CheckIcon className="size-3.5" />
-      ) : status === "No homologado" ? (
-        <ClockIcon className="size-3.5" />
-      ) : (
-        <XIcon className="size-3.5" />
-      )}
-      {status}
-    </span>
+    <EstadoBadge
+      estado={status}
+      texto={
+        <>
+          {status === "Vigente" ? (
+            <CheckIcon className="size-3.5" />
+          ) : status === "No homologado" ? (
+            <ClockIcon className="size-3.5" />
+          ) : (
+            <XIcon className="size-3.5" />
+          )}
+          {status}
+        </>
+      }
+    />
   );
 }

@@ -10,11 +10,26 @@ import { MapaPuertas } from "@/components/reception/mapa-puertas";
 import { NAVES, type NaveId, type Reception } from "@/components/reception/types";
 import { loadRecepciones, reiniciarRecepcion, saveRecepciones } from "@/components/reception/storage";
 import { usePermisos } from "@/lib/use-permisos";
+import { ReceptionBadge } from "@/components/reception/ui";
 import {
-  ReceptionInput,
-  ReceptionButton,
-  ReceptionBadge,
-} from "@/components/reception/ui";
+  AvisoBanner,
+  BarraFiltros,
+  BOTON_ICONO,
+  BOTON_PELIGRO,
+  BOTON_PRIMARIO,
+  BOTON_SECUNDARIO,
+  Buscador,
+  CAMPO,
+  Chip,
+  claseFiltro,
+  Encabezado,
+  ETIQUETA,
+  Pagina,
+  Panel,
+  TABLA,
+  TABLA_TD,
+  TABLA_TH,
+} from "@/components/ui/kit";
 import { ReceptionSummary } from "@/components/reception/summary";
 
 /** Fecha de la recepción; las antiguas sin fecha usan el día en que se crearon. */
@@ -220,38 +235,38 @@ export function ReceptionListView() {
     (r) => r.estado === "finalizada",
   ).length;
 
+  const filtros: { id: typeof filterEstado; texto: string }[] = [
+    { id: "todos", texto: `Todos (${delDia.length})` },
+    { id: "pendiente", texto: `Pendientes (${pendientesCount})` },
+    { id: "procesando", texto: `Procesando (${procesandoCount})` },
+    { id: "finalizada", texto: `Finalizadas (${finalizadasCount})` },
+  ];
+
   return (
-    <div className="-m-4 min-h-[calc(100vh-4rem)] bg-slate-100 p-4 dark:bg-zinc-950 sm:-m-6 sm:p-6 lg:-m-8 lg:p-8">
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4">
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50 sm:text-3xl">
-              Gestión de recepción
-            </h1>
-          </div>
-        </header>
+    <>
+      <Pagina>
+        <Encabezado
+          modulo="Garita"
+          titulo="Gestión de recepción"
+          meta={
+            <>
+              <Chip>{fecha ? fechaCorta(fecha) : "Todas las fechas"}</Chip>
+              <Chip tono="aviso">{pendientesCount} sin puerta</Chip>
+              <Chip tono="info">{procesandoCount} en proceso</Chip>
+              <Chip tono="exito">{finalizadasCount} finalizadas</Chip>
+            </>
+          }
+        />
 
-        {aviso ? (
-          <div
-            role="status"
-            className="rounded-xl border border-[#2FBF71]/35 bg-[#2FBF71]/10 px-4 py-3 text-sm font-medium text-fp-ink"
-          >
-            {aviso}
-          </div>
-        ) : null}
+        <AvisoBanner aviso={aviso ? { tipo: "exito", texto: aviso } : null} />
 
-        <div className="glass flex flex-wrap items-end gap-3 rounded-2xl p-4">
+        <BarraFiltros>
           <div className="flex flex-col gap-2">
-            <label htmlFor="recep-fecha" className="text-sm font-bold text-fp-dim">
+            <label htmlFor="recep-fecha" className={ETIQUETA}>
               Fecha
             </label>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => moverDia(-1)}
-                aria-label="Día anterior"
-                className="inline-flex size-11 items-center justify-center rounded-lg border border-fp-line-strong text-fp-ink transition-colors hover:bg-fp-surface-hover"
-              >
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => moverDia(-1)} aria-label="Día anterior" className={BOTON_ICONO}>
                 ‹
               </button>
               <input
@@ -260,123 +275,98 @@ export function ReceptionListView() {
                 value={fecha}
                 max={todayIso()}
                 onChange={(e) => elegirFecha(e.target.value)}
-                className="h-11 rounded-lg border border-fp-line-strong bg-fp-surface px-3 text-sm font-semibold tabular-nums text-fp-ink focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F02615]/20"
+                className={`${CAMPO} w-auto font-semibold tabular-nums`}
               />
               <button
                 type="button"
                 onClick={() => moverDia(1)}
                 disabled={!!fecha && fecha >= todayIso()}
                 aria-label="Día siguiente"
-                className="inline-flex size-11 items-center justify-center rounded-lg border border-fp-line-strong text-fp-ink transition-colors hover:bg-fp-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
+                className={BOTON_ICONO}
               >
                 ›
               </button>
+              <button
+                type="button"
+                onClick={() => elegirFecha(todayIso())}
+                aria-pressed={fecha === todayIso()}
+                className={claseFiltro(fecha === todayIso())}
+              >
+                Hoy
+              </button>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => elegirFecha(todayIso())}
-            aria-pressed={fecha === todayIso()}
-            className={`h-11 rounded-lg border px-4 text-sm font-semibold transition-colors ${
-              fecha === todayIso()
-                ? "border-[#F02615] bg-[#F02615] text-white"
-                : "border-fp-line-strong text-fp-ink hover:bg-fp-surface-hover"
-            }`}
-          >
-            Hoy
-          </button>
-          <div className="flex flex-wrap gap-2 sm:ml-auto" role="group" aria-label="Nave del mapa de puertas">
-            {NAVES.map((n) => (
-              <button
-                key={n.id}
-                type="button"
-                onClick={() => setNave(n.id)}
-                aria-pressed={nave === n.id}
-                className={`h-11 rounded-lg border px-5 text-sm font-bold transition-colors ${
-                  nave === n.id
-                    ? "border-[#F02615] bg-[#F02615] text-white"
-                    : "border-fp-line-strong text-fp-ink hover:bg-fp-surface-hover"
-                }`}
-              >
-                {n.nombre}
-              </button>
-            ))}
+          <div className="flex flex-col gap-2 sm:ml-auto">
+            <span className={ETIQUETA}>Nave</span>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Nave del mapa de puertas">
+              {NAVES.map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => setNave(n.id)}
+                  aria-pressed={nave === n.id}
+                  className={claseFiltro(nave === n.id)}
+                >
+                  {n.nombre}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        </BarraFiltros>
 
         <MapaPuertas recepciones={delMapa} nave={nave} />
 
-        <div className="flex flex-wrap gap-3 items-start sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <ReceptionInput
+        <Panel
+          sinPadding
+          titulo={`Recepciones (${filtered.length})`}
+          acciones={
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
+              {filtros.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFilterEstado(f.id)}
+                  aria-pressed={filterEstado === f.id}
+                  className={claseFiltro(filterEstado === f.id)}
+                >
+                  {f.texto}
+                </button>
+              ))}
+            </div>
+          }
+        >
+          <div className="border-b border-fp-line px-5 py-3">
+            <Buscador
               id="recep-search"
-              label="Buscar recepción"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              etiqueta="Buscar recepción"
+              valor={query}
+              onCambio={setQuery}
               placeholder="Buscar por RUC, proveedor o conductor"
-              required={false}
+              className="max-w-md"
             />
           </div>
-
-          <div className="flex gap-2 sm:flex-1 sm:justify-end">
-            <ReceptionButton
-              variant="primary"
-              onClick={() => setFilterEstado("todos")}
-              disabled={filterEstado === "todos"}
-            >
-              Todos
-            </ReceptionButton>
-            <ReceptionButton
-              variant="secondary"
-              onClick={() => setFilterEstado("pendiente")}
-              disabled={filterEstado === "pendiente"}
-            >
-              Pendientes ({pendientesCount})
-            </ReceptionButton>
-            <ReceptionButton
-              variant="secondary"
-              onClick={() => setFilterEstado("procesando")}
-              disabled={filterEstado === "procesando"}
-            >
-              Procesando ({procesandoCount})
-            </ReceptionButton>
-            <ReceptionButton
-              variant="secondary"
-              onClick={() => setFilterEstado("finalizada")}
-              disabled={filterEstado === "finalizada"}
-            >
-              Finalizadas ({finalizadasCount})
-            </ReceptionButton>
-          </div>
-        </div>
-
-        <section className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
+            <table className={TABLA}>
               <caption className="sr-only">
-                Recepciones de proveedores con RUC, proveedor, hora llegada,
-                conductor, placa, puerta, estado y rechazo.
+                Recepciones de proveedores con RUC, proveedor, hora llegada, conductor, placa, puerta, estado y rechazo.
               </caption>
               <thead>
-                <tr className="bg-slate-100 text-slate-900 dark:bg-zinc-800 dark:text-zinc-100">
-                  <th scope="col" className="px-5 py-3 font-bold">RUC</th>
-                  <th scope="col" className="px-5 py-3 font-bold">Proveedor</th>
-                  <th scope="col" className="px-5 py-3 font-bold">Hora llegada</th>
-                  <th scope="col" className="px-5 py-3 font-bold">Conductor</th>
-                  <th scope="col" className="px-5 py-3 font-bold">Placa</th>
-                  <th scope="col" className="px-5 py-3 font-bold">Puerta</th>
-                  <th scope="col" className="px-5 py-3 font-bold">Estado</th>
-                  <th scope="col" className="px-5 py-3 font-bold text-center">Rechazo</th>
-                  <th scope="col" className="px-5 py-3 font-bold text-center">Acción</th>
+                <tr>
+                  <th scope="col" className={TABLA_TH}>RUC</th>
+                  <th scope="col" className={TABLA_TH}>Proveedor</th>
+                  <th scope="col" className={TABLA_TH}>Llegada</th>
+                  <th scope="col" className={TABLA_TH}>Conductor</th>
+                  <th scope="col" className={TABLA_TH}>Placa</th>
+                  <th scope="col" className={TABLA_TH}>Puerta</th>
+                  <th scope="col" className={TABLA_TH}>Estado</th>
+                  <th scope="col" className={`${TABLA_TH} text-center`}>Rechazo</th>
+                  <th scope="col" className={`${TABLA_TH} text-right`}>Acción</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+              <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={9}
-                      className="px-5 py-10 text-center text-sm text-slate-500 dark:text-zinc-400"
-                    >
+                    <td colSpan={9} className="px-5 py-10 text-center text-sm text-fp-dim">
                       {fecha && delDia.length === 0
                         ? `No hay recepciones el ${fechaCorta(fecha)}.`
                         : "No se encontraron recepciones."}
@@ -384,59 +374,31 @@ export function ReceptionListView() {
                   </tr>
                 ) : (
                   filtered.map((recepcion) => (
-                    <tr
-                      key={recepcion.id}
-                      className="border-b border-slate-100 last:border-0 hover:bg-slate-50/70 dark:border-zinc-800 dark:hover:bg-zinc-800/50"
-                    >
-                      <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300">
-                        {recepcion.ruc}
-                      </td>
-                      <td className="px-5 py-3.5 font-medium text-slate-800 dark:text-zinc-200">
-                        {recepcion.proveedor}
-                      </td>
-                      <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300">
-                        {recepcion.horaLlegada}
-                      </td>
-                      <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300">
-                        {recepcion.conductor || "—"}
-                      </td>
-                      <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300">
-                        {recepcion.placa || "—"}
-                      </td>
-                      <td className="px-5 py-3.5 text-slate-700 dark:text-zinc-300">
-                        {recepcion.puerta || (
-                          <span className="text-slate-400 dark:text-zinc-500">
-                            —
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5">
+                    <tr key={recepcion.id} className="transition-colors hover:bg-fp-surface">
+                      <td className={`${TABLA_TD} font-mono text-xs text-fp-dim`}>{recepcion.ruc}</td>
+                      <td className={`${TABLA_TD} font-semibold`}>{recepcion.proveedor}</td>
+                      <td className={`${TABLA_TD} tabular-nums`}>{recepcion.horaLlegada}</td>
+                      <td className={TABLA_TD}>{recepcion.conductor || "—"}</td>
+                      <td className={`${TABLA_TD} font-mono text-xs`}>{recepcion.placa || "—"}</td>
+                      <td className={TABLA_TD}>{recepcion.puerta || <span className="text-fp-faint">—</span>}</td>
+                      <td className={TABLA_TD}>
                         {recepcion.estado === "finalizada" ? (
-                          <ReceptionBadge status="finalizada" type="status" />
+                          <ReceptionBadge status="finalizada" />
                         ) : recepcion.puerta ? (
-                          <ReceptionBadge status="avance" type="status" />
+                          <ReceptionBadge status="avance" />
                         ) : (
-                          <ReceptionBadge status="pendiente" type="status" />
+                          <ReceptionBadge status="pendiente" />
                         )}
                       </td>
-                      <td className="px-5 py-3.5 text-center">
-                        {recepcion.resultado === "rechazo-parcial" ||
-                        recepcion.resultado === "rechazo-total" ? (
-                          <span
-                            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
-                          >
-                            Sí
-                          </span>
+                      <td className={`${TABLA_TD} text-center`}>
+                        {recepcion.resultado === "rechazo-parcial" || recepcion.resultado === "rechazo-total" ? (
+                          <Chip tono="aviso">Sí</Chip>
                         ) : (
-                          <span
-                            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
-                          >
-                            No
-                          </span>
+                          <Chip tono="exito">No</Chip>
                         )}
                       </td>
-                      <td className="px-5 py-3.5 text-center">
-                        <div className="flex items-center justify-center gap-2">
+                      <td className={`${TABLA_TD} text-right`}>
+                        <div className="flex items-center justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => {
@@ -446,7 +408,7 @@ export function ReceptionListView() {
                                 window.location.href = `/garita/gestion-recepcion/${recepcion.id}`;
                               }
                             }}
-                            className="inline-flex items-center justify-center rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500"
+                            className={recepcion.estado === "finalizada" ? BOTON_SECUNDARIO : BOTON_PRIMARIO}
                           >
                             {recepcion.estado === "finalizada" ? "Ver" : "Gestionar"}
                           </button>
@@ -456,7 +418,7 @@ export function ReceptionListView() {
                               onClick={() => borrarRecepcion(recepcion)}
                               aria-label={`Borrar datos de la recepción de ${recepcion.proveedor}`}
                               title="Borrar datos de la recepción"
-                              className="inline-flex items-center justify-center rounded-lg border border-[#F02615]/40 px-3 py-2 text-sm font-semibold text-[#F02615] transition-colors hover:bg-[#F02615]/10"
+                              className={BOTON_PELIGRO}
                             >
                               Borrar
                             </button>
@@ -470,21 +432,14 @@ export function ReceptionListView() {
             </table>
           </div>
 
-          <div className="border-t border-slate-200 px-5 py-3 text-xs text-slate-500 dark:border-zinc-800 dark:text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              Mostrando {filtered.length} de {delDia.length} recepciones
-              {fecha ? ` del ${fechaCorta(fecha)}` : " de todas las fechas"}
-            </p>
-          </div>
-        </section>
-      </div>
+          <p className="px-5 py-3 text-xs text-fp-faint">
+            Mostrando {filtered.length} de {delDia.length} recepciones
+            {fecha ? ` del ${fechaCorta(fecha)}` : " de todas las fechas"}
+          </p>
+        </Panel>
+      </Pagina>
 
-      {resumen && (
-        <ReceptionSummary
-          recepcion={resumen}
-          onClose={() => setResumen(null)}
-        />
-      )}
-    </div>
+      {resumen && <ReceptionSummary recepcion={resumen} onClose={() => setResumen(null)} />}
+    </>
   );
 }

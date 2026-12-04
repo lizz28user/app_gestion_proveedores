@@ -24,6 +24,8 @@ import {
   type Procedio,
 } from "@/lib/cambios-mp";
 import { generarId } from "@/lib/incidencias-maestros";
+import { cargarCortes, guardarCortes, stockPorSede, type Corte, type EstadoIl, type FilaLpn } from "@/lib/seguimiento-mp";
+import { IlBadge, LpnModal, ReporteIl } from "./reporte-il";
 import { usePermisos } from "@/lib/use-permisos";
 import { useSession } from "@/lib/use-session";
 import { todayIso } from "@/lib/utils";
@@ -56,6 +58,9 @@ type Formulario = {
 
 type Errores = Partial<Record<keyof Formulario, string>>;
 
+/** Fila de la tabla: un cambio del registro o un SKU del corte que aún no está registrado. */
+type FilaTabla = CambioMp & { externo?: boolean };
+
 export function CambioMpView() {
   // Auxiliar: solo ver. Supervisor y Administrador: agregar, editar, borrar y carga masiva.
   const permisos = usePermisos("datos-maestros");
@@ -66,7 +71,6 @@ export function CambioMpView() {
 
   const [lista, setLista] = useState<CambioMp[]>([]);
   const [busqueda, setBusqueda] = useState("");
-  const [procedioFiltro, setProcedioFiltro] = useState<Procedio | "">("");
   const [estadoFiltro, setEstadoFiltro] = useState<EstadoCambioMp | "">("");
   const [abierto, setAbierto] = useState(false);
   const [editando, setEditando] = useState<CambioMp | null>(null);
@@ -77,9 +81,76 @@ export function CambioMpView() {
   const [aviso, setAviso] = useAviso();
   const inputArchivo = useRef<HTMLInputElement | null>(null);
 
+  const [cortes, setCortes] = useState<Corte[]>([]);
+  const [fechaCorte, setFechaCorte] = useState<string | null>(null);
+  const [soloPendientes, setSoloPendientes] = useState(true);
+  const [ilFiltro, setIlFiltro] = useState<EstadoIl | "sin-corte" | "">("");
+  const [lpnSku, setLpnSku] = useState<string | null>(null);
+
   useEffect(() => {
     setLista(cargarCambiosMp());
+    setCortes(cargarCortes());
   }, []);
+
+  function persistirCortes(nuevos: Corte[]): boolean {
+    try {
+      guardarCortes(nuevos);
+      setCortes(nuevos);
+      return true;
+    } catch (error) {
+      setAviso({ tipo: "error", texto: error instanceof Error ? error.message : "No se pudo guardar el corte." });
+      return false;
+    }
+  }
+
+  /** Marca como procedidos los cambios abiertos de los SKU que salieron "Proceder". */
+  function aplicarCorte(skus: Set<string>): number {
+    const ahora = new Date().toISOString();
+    let n = 0;
+    const nueva = lista.map((c) => {
+      if (c.procedio !== "No" || !skus.has(c.sku)) return c;
+      n++;
+      return { ...c, procedio: "Sí" as const, estado: "Resuelta" as const, fechaResolucion: ahora };
+    });
+    return n > 0 && persistir(nueva) ? n : 0;
+  }
+
+  // Corte mostrado: el elegido o, por defecto, el más reciente (reporte del día).
+  const corte = useMemo(() => {
+    const orden = [...cortes].sort((a, b) => b.fecha.localeCompare(a.fecha));
+    return orden.find((c) => c.fecha === fechaCorte) ?? orden[0] ?? null;
+  }, [cortes, fechaCorte]);
+
+  // Resultado del corte por SKU (el cruce es siempre por código).
+  const cruce = useMemo(() => new Map((corte?.filas ?? []).map((f) => [f.codigo, f])), [corte]);
+  // SKU del corte que aún no están en el registro (corte cargado desde archivo): se listan igual.
+  const externas = useMemo<FilaTabla[]>(() => {
+    if (!corte) return [];
+    const registrados = new Set(lista.map((c) => c.sku));
+    const vistos = new Set<string>();
+    return corte.filas
+      .filter((f) => !registrados.has(f.codigo) && !vistos.has(f.codigo) && vistos.add(f.codigo))
+      .map((f) => ({
+        id: `corte-${f.codigo}`,
+        sku: f.codigo,
+        descripcion: f.descripcion,
+        mpAntiguo: f.mpWms,
+        mpNuevo: Number(f.mpNuevo) || 0,
+        fecha: corte.fecha,
+        usuario: "Archivo del corte",
+        procedio: "No" as const,
+        estado: f.enProceso.toUpperCase() === "EN PROCESO" ? ("En Proceso" as const) : ("Pendiente" as const),
+        fechaResolucion: null,
+        origen: "excel" as const,
+        externo: true,
+      }));
+  }, [corte, lista]);
+
+  const lpnPorSku = useMemo(() => {
+    const mapa = new Map<string, FilaLpn[]>();
+    for (const d of corte?.detalle ?? []) mapa.set(d.codigo, [...(mapa.get(d.codigo) ?? []), d]);
+    return mapa;
+  }, [corte]);
 
   function persistir(nueva: CambioMp[]): boolean {
     try {
@@ -97,7 +168,7 @@ export function CambioMpView() {
     () => ({
       total: lista.length,
       procedieron: lista.filter((c) => c.procedio === "Sí").length,
-      pendientes: lista.filter((c) => c.estado !== "Resuelta").length,
+      pendientes: lista.filter((c) => c.procedio === "No").length,
       esteMes: lista.filter((c) => c.fecha.startsWith(mesActual)).length,
     }),
     [lista, mesActual],
@@ -105,12 +176,17 @@ export function CambioMpView() {
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return lista
-      .filter((c) => !procedioFiltro || c.procedio === procedioFiltro)
+    return ([...lista, ...externas] as FilaTabla[])
+      .filter((c) => !soloPendientes || c.procedio === "No")
+      .filter((c) => {
+        if (!ilFiltro) return true;
+        const il = cruce.get(c.sku)?.il;
+        return ilFiltro === "sin-corte" ? !il : il === ilFiltro;
+      })
       .filter((c) => !estadoFiltro || c.estado === estadoFiltro)
       .filter((c) => !q || [c.sku, c.descripcion, c.usuario].some((v) => v.toLowerCase().includes(q)))
       .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id));
-  }, [lista, busqueda, procedioFiltro, estadoFiltro]);
+  }, [lista, externas, busqueda, estadoFiltro, soloPendientes, ilFiltro, cruce]);
 
   const { visibles, ...paginacion } = usePaginacion(filtrados, 25);
 
@@ -246,7 +322,7 @@ export function CambioMpView() {
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5">
       <Encabezado
         titulo="Cambio MP"
-        descripcion="Historial de cambios de Master Pack (unidades por caja). El SKU se valida contra el catálogo y el MP actual se completa solo."
+        descripcion="Historial de cambios de Master Pack (unidades por caja) y seguimiento de confirmación IL contra el stock del WMS."
         acciones={
           <>
             <button type="button" onClick={exportar} disabled={filtrados.length === 0} className={BOTON_SECUNDARIO}>
@@ -297,15 +373,42 @@ export function CambioMpView() {
         </p>
       ) : null}
 
-      <section aria-label="Resumen de cambios MP" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Indicador etiqueta="Cambios registrados" valor={resumen.total} color="#76797B" />
-        <Indicador etiqueta="Procedieron" valor={resumen.procedieron} detalle="estado Resuelta" color="#2FBF71" />
-        <Indicador etiqueta="Por resolver" valor={resumen.pendientes} color="#FAB701" />
-        <Indicador etiqueta="Este mes" valor={resumen.esteMes} color="#F02615" />
-      </section>
+      <ReporteIl
+        lista={lista}
+        cortes={cortes}
+        corte={corte}
+        onElegirCorte={setFechaCorte}
+        permisos={permisos}
+        onGuardarCortes={persistirCortes}
+        onMarcarProcedidos={aplicarCorte}
+        setAviso={setAviso}
+      />
 
       <section className="glass overflow-hidden rounded-[18px]">
         <div className="flex flex-wrap items-center gap-3 border-b border-fp-line p-4">
+          <div role="group" aria-label="Mostrar" className="flex rounded-xl border border-fp-line bg-fp-sunken p-1">
+            {(
+              [
+                [true, "Pendientes", resumen.pendientes + externas.length],
+                [false, "Todos", resumen.total + externas.length],
+              ] as const
+            ).map(([valor, etiqueta, cuenta]) => (
+              <button
+                key={etiqueta}
+                type="button"
+                aria-pressed={soloPendientes === valor}
+                onClick={() => setSoloPendientes(valor)}
+                className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  soloPendientes === valor ? "bg-[#F02615] text-white shadow" : "text-fp-dim hover:text-fp-ink"
+                }`}
+              >
+                {etiqueta}
+                <span className={`rounded-full px-1.5 tabular-nums ${soloPendientes === valor ? "bg-white/25" : "bg-fp-surface"}`}>
+                  {cuenta}
+                </span>
+              </button>
+            ))}
+          </div>
           <div className="relative w-full sm:max-w-xs">
             <SearchIcon className="pointer-events-none absolute left-3 top-3.5 size-4 text-fp-faint" />
             <input
@@ -318,20 +421,22 @@ export function CambioMpView() {
             />
           </div>
           <select
-            value={procedioFiltro}
-            onChange={(event) => setProcedioFiltro(event.target.value as Procedio | "")}
-            aria-label="Filtrar por Procedió"
-            className={`${CAMPO} w-auto`}
+            value={ilFiltro}
+            onChange={(event) => setIlFiltro(event.target.value as EstadoIl | "sin-corte" | "")}
+            aria-label="Filtrar por confirmación IL"
+            disabled={!corte}
+            className={`${CAMPO} !w-auto`}
           >
-            <option value="">Procedió: todos</option>
-            <option value="Sí">Procedió: Sí</option>
-            <option value="No">Procedió: No</option>
+            <option value="">IL: todos</option>
+            <option value="Proceder">IL: Proceder</option>
+            <option value="Sin confirmación">IL: Sin confirmación</option>
+            <option value="sin-corte">IL: no evaluado</option>
           </select>
           <select
             value={estadoFiltro}
             onChange={(event) => setEstadoFiltro(event.target.value as EstadoCambioMp | "")}
             aria-label="Filtrar por estado"
-            className={`${CAMPO} w-auto`}
+            className={`${CAMPO} !w-auto`}
           >
             <option value="">Todos los estados</option>
             {ESTADOS_CAMBIO_MP.map((e) => (
@@ -343,16 +448,26 @@ export function CambioMpView() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1000px] text-left text-sm">
-            <caption className="sr-only">Historial de cambios de Master Pack</caption>
+          <table className="w-full min-w-[1180px] text-left text-sm">
+            <caption className="sr-only">Registro y seguimiento IL de cambios de Master Pack</caption>
             <thead>
               <tr className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-fp-faint">
                 <th scope="col" className="px-4 py-3">Fecha</th>
                 <th scope="col" className="px-4 py-3">SKU</th>
                 <th scope="col" className="px-4 py-3">Descripción</th>
-                <th scope="col" className="px-4 py-3 text-center">MP antiguo → nuevo</th>
-                <th scope="col" className="px-4 py-3">Usuario</th>
-                <th scope="col" className="px-4 py-3 text-center">Procedió</th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-center"
+                  title="MP antiguo = cantidad de caja estándar actual en el WMS (archivo Item del corte, cruzado por código)"
+                >
+                  MP antiguo (WMS) → nuevo
+                </th>
+                <th scope="col" className="px-3 py-3 text-right">9040</th>
+                <th scope="col" className="px-3 py-3 text-right">CD11</th>
+                <th scope="col" className="px-3 py-3 text-right">9023</th>
+                <th scope="col" className="px-4 py-3">
+                  IL {corte ? <span className="normal-case tracking-normal">· {formatearFechaCorta(corte.fecha)}</span> : null}
+                </th>
                 <th scope="col" className="px-4 py-3">Estado</th>
                 <th scope="col" className="px-4 py-3 text-right">Acciones</th>
               </tr>
@@ -360,42 +475,106 @@ export function CambioMpView() {
             <tbody className="divide-y divide-[var(--fp-line)]">
               {visibles.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-14 text-center text-sm text-fp-dim">
-                    {lista.length === 0 ? "Aún no hay cambios MP registrados." : "Ningún cambio coincide con los filtros."}
+                  <td colSpan={10}className="px-4 py-14 text-center text-sm text-fp-dim">
+                    {lista.length + externas.length === 0
+                      ? "Aún no hay cambios MP registrados."
+                      : soloPendientes && resumen.pendientes + externas.length === 0
+                        ? "No hay cambios pendientes. ¡Todo procedió!"
+                        : "Ningún cambio coincide con los filtros."}
                   </td>
                 </tr>
               ) : (
-                visibles.map((c) => (
+                visibles.map((c) => {
+                  const fila = cruce.get(c.sku);
+                  const sedes = fila ? stockPorSede(fila.stock) : null;
+                  // El MP del WMS es el MP antiguo (actual); si ya es igual al nuevo, el cambio ya está aplicado.
+                  const mpAntiguo = fila?.mpWms ?? c.mpAntiguo;
+                  const yaEnWms = fila?.mpWms != null && fila.mpWms === c.mpNuevo;
+                  const lpns = lpnPorSku.get(c.sku);
+                  return (
                   <tr key={c.id} className="transition-colors hover:bg-fp-surface">
                     <td className="whitespace-nowrap px-4 py-3 text-fp-dim">
                       {formatearFechaCorta(c.fecha)}
-                      {c.origen === "excel" ? (
-                        <span className="block text-[11px] text-fp-faint">Carga masiva</span>
-                      ) : null}
+                      {c.externo ? (
+                        <span
+                          title="Viene del archivo del corte. Regístralo (Nuevo cambio o Carga masiva) para poder marcarlo como procedido."
+                          className="mt-0.5 block w-fit rounded-full bg-[#FAB701]/18 px-2 py-0.5 text-[10.5px] font-bold text-[#b07d00]"
+                        >
+                          No registrado
+                        </span>
+                      ) : (
+                        <span className="block text-[11px] text-fp-faint">
+                          {c.usuario}
+                          {c.origen === "excel" ? " · Carga masiva" : ""}
+                        </span>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-[13px] font-semibold text-fp-ink">{c.sku}</td>
                     <td className="px-4 py-3 text-fp-ink">{c.descripcion}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-center tabular-nums">
-                      <span className="text-fp-faint line-through decoration-fp-faint/60">{c.mpAntiguo ?? "—"}</span>
-                      <span className="mx-2 text-fp-faint">→</span>
-                      <span className="font-extrabold text-fp-ink">{c.mpNuevo}</span>
+                    <td
+                      className="whitespace-nowrap px-4 py-3 text-center tabular-nums"
+                      title={
+                        fila?.mpWms != null
+                          ? `MP antiguo según el WMS (corte ${formatearFechaCorta(corte?.fecha ?? null)})`
+                          : fila
+                            ? "El código no vino en el archivo Item del corte; se muestra el MP del registro."
+                            : "MP antiguo del registro (sin corte para este SKU)"
+                      }
+                    >
+                      {yaEnWms ? (
+                        <span className="inline-flex items-center gap-2">
+                          <span className="font-extrabold text-fp-ink">{c.mpNuevo}</span>
+                          <span className="rounded-full bg-[#2FBF71]/15 px-2 py-0.5 text-[10.5px] font-bold text-[#1f9d5b]">
+                            Ya en WMS
+                          </span>
+                        </span>
+                      ) : (
+                        <>
+                          <span className="text-fp-dim line-through decoration-fp-faint/60">{mpAntiguo ?? "—"}</span>
+                          <span className="mx-2 text-fp-faint">→</span>
+                          <span className="font-extrabold text-fp-ink">{c.mpNuevo}</span>
+                          {fila && fila.mpWms === null ? (
+                            <span className="block text-[10.5px] text-fp-faint">no vino en Item</span>
+                          ) : null}
+                        </>
+                      )}
                     </td>
-                    <td className="px-4 py-3 text-fp-dim">{c.usuario}</td>
-                    <td className="px-4 py-3 text-center">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                          c.procedio === "Sí" ? "bg-[#2FBF71]/15 text-[#1f9d5b]" : "bg-fp-surface text-fp-dim"
+                    {[0, 1, 2].map((i) => (
+                      <td
+                        key={i}
+                        className={`px-3 py-3 text-right tabular-nums ${
+                          !sedes ? "text-fp-faint" : sedes[i] >= 200 ? "font-bold text-[#F02615]" : sedes[i] ? "text-fp-ink" : "text-fp-faint"
                         }`}
                       >
-                        {c.procedio}
-                      </span>
+                        {sedes ? sedes[i].toLocaleString("es-PE") : "—"}
+                      </td>
+                    ))}
+                    <td className="px-4 py-3">
+                      {fila ? (
+                        <span className="flex items-center gap-1.5">
+                          <IlBadge estado={fila.il} />
+                          {lpns ? (
+                            <button
+                              type="button"
+                              onClick={() => setLpnSku(c.sku)}
+                              aria-label={`Ver stock por LPN del SKU ${c.sku}`}
+                              title="Ver stock por LPN"
+                              className="whitespace-nowrap rounded-full border border-fp-line px-2 py-0.5 text-[10.5px] font-bold text-fp-dim transition hover:bg-fp-surface hover:text-fp-ink"
+                            >
+                              LPN {lpns.length}
+                            </button>
+                          ) : null}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-fp-faint">{c.procedio === "Sí" ? "—" : "No evaluado"}</span>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <EstadoBadge estado={c.estado} />
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">
-                        {permisos.editar ? (
+                        {permisos.editar && !c.externo ? (
                           <button
                             type="button"
                             onClick={() => abrirEdicion(c)}
@@ -405,7 +584,7 @@ export function CambioMpView() {
                             <PencilIcon className="size-4" />
                           </button>
                         ) : null}
-                        {permisos.eliminar ? (
+                        {permisos.eliminar && !c.externo ? (
                           <button
                             type="button"
                             onClick={() => eliminar(c)}
@@ -421,13 +600,16 @@ export function CambioMpView() {
                       </div>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
         </div>
         <Paginador {...paginacion} />
       </section>
+
+      {lpnSku ? <LpnModal sku={lpnSku} filas={lpnPorSku.get(lpnSku) ?? []} onCerrar={() => setLpnSku(null)} /> : null}
 
       {abierto ? (
         <Modal titulo={editando ? "Editar cambio MP" : "Nuevo cambio MP"} onCerrar={() => setAbierto(false)}>

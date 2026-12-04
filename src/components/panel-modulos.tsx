@@ -290,7 +290,7 @@ export function PanelModulos() {
     : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5">
       {/* Bienvenida + avance + agenda por hora */}
       {/* relative z-10: el resumen por hora se despliega por encima de los indicadores de abajo */}
       <section className="relative z-10 grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -605,6 +605,73 @@ export function PanelModulos() {
         />
       </section>
 
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+      <EstadoPuertas puertas={resumen?.puertas ?? { libres: 0, reservadas: 0, ocupadas: 0, inactivas: 0, total: 0 }} />
+      {/* Actividad reciente */}
+      <section aria-label="Actividad reciente" className="glass rounded-[22px] p-6 !shadow-[0_26px_50px_-22px_rgba(0,0,0,0.9),0_0_0_1px_rgba(240,38,21,0.10),inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-24px_40px_-30px_rgba(240,38,21,0.35)]">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-fp-ink">
+            <Icono className="size-7">
+              <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
+            </Icono>
+            Actividad reciente
+          </h3>
+          {puedeAccesarRuta(rolUsuario, "/garita/historico-llegadas") ? (
+            <Link
+              href="/garita/historico-llegadas"
+              className="inline-flex items-center gap-1 text-sm font-bold text-fp-ink transition hover:text-[#F02615]"
+            >
+              Ver historial
+              <Icono className="size-4">
+                <path d="m9 6 6 6-6 6" />
+              </Icono>
+            </Link>
+          ) : null}
+        </div>
+
+        {resumen && resumen.actividad.length > 0 ? (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[520px] text-left text-sm">
+              <thead>
+                <tr className="bg-fp-sunken text-fp-dim">
+                  <th scope="col" className="rounded-l-lg px-3 py-2 font-semibold">Hora</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">Proveedor</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">Proceso</th>
+                  <th scope="col" className="rounded-r-lg px-3 py-2 text-center font-semibold">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {resumen.actividad.map((fila) => (
+                  <tr key={fila.id} className="border-b border-fp-line last:border-0">
+                    <td className="px-3 py-3 tabular-nums text-fp-ink">{fila.hora || "–"}</td>
+                    <td className="px-3 py-3 font-medium text-fp-ink">{fila.proveedor}</td>
+                    <td className="px-3 py-3 text-fp-ink">{fila.proceso}</td>
+                    <td className="px-3 py-3 text-center">
+                      <span
+                        className={`inline-flex min-w-28 justify-center rounded-full border px-3 py-1 text-xs font-bold shadow-[0_8px_16px_-8px_var(--b),inset_0_1px_0_rgba(255,255,255,0.35)] ${
+                          fila.estado === "Finalizada"
+                            ? "border-[#4be093]/40 bg-gradient-to-b from-[#26b36a] to-[#177a45] text-white [--b:#2FBF71]"
+                            : fila.estado === "En proceso"
+                              ? "border-[#7fb2ff]/40 bg-gradient-to-b from-[#3b7bf0] to-[#1d4fb8] text-white [--b:#4C8DFF]"
+                              : "border-[#ffd75a]/50 bg-gradient-to-b from-[#FAB701] to-[#c98f00] text-[#2a2000] [--b:#FAB701]"
+                        }`}
+                      >
+                        {fila.estado}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="mt-4 rounded-xl border border-dashed border-fp-line-strong px-4 py-8 text-center text-sm text-fp-dim">
+            Aún no hay llegadas ni recepciones registradas para la fecha de la agenda.
+          </p>
+        )}
+      </section>
+      </div>
+
       {/* Módulos */}
       <section aria-label="Módulos" className="flex flex-wrap justify-center gap-3">
         {modulos.map((modulo) => (
@@ -644,74 +711,6 @@ export function PanelModulos() {
           </article>
         ))}
       </section>
-
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      {/* Actividad reciente */}
-      <section aria-label="Actividad reciente" className="glass rounded-[22px] p-6 !shadow-[0_26px_50px_-22px_rgba(0,0,0,0.9),0_0_0_1px_rgba(240,38,21,0.10),inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-24px_40px_-30px_rgba(240,38,21,0.35)]">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-fp-ink">
-            <Icono className="size-7">
-              <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
-            </Icono>
-            Actividad reciente
-          </h3>
-          {puedeAccesarRuta(rolUsuario, "/garita/historico-llegadas") ? (
-            <Link
-              href="/garita/historico-llegadas"
-              className="inline-flex items-center gap-1 text-sm font-bold text-fp-ink transition hover:text-[#F02615]"
-            >
-              Ver historial
-              <Icono className="size-4">
-                <path d="m9 6 6 6-6 6" />
-              </Icono>
-            </Link>
-          ) : null}
-        </div>
-
-        {resumen && resumen.actividad.length > 0 ? (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[520px] text-left text-sm">
-              <thead>
-                <tr className="bg-fp-sunken text-fp-dim">
-                  <th className="rounded-l-lg px-3 py-2 font-semibold">Hora</th>
-                  <th className="px-3 py-2 font-semibold">Proveedor</th>
-                  <th className="px-3 py-2 font-semibold">Proceso</th>
-                  <th className="rounded-r-lg px-3 py-2 text-center font-semibold">Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                {resumen.actividad.map((fila) => (
-                  <tr key={fila.id} className="border-b border-fp-line last:border-0">
-                    <td className="px-3 py-3 tabular-nums text-fp-ink">{fila.hora || "–"}</td>
-                    <td className="px-3 py-3 font-medium text-fp-ink">{fila.proveedor}</td>
-                    <td className="px-3 py-3 text-fp-ink">{fila.proceso}</td>
-                    <td className="px-3 py-3 text-center">
-                      <span
-                        className={`inline-flex min-w-28 justify-center rounded-full border px-3 py-1 text-xs font-bold shadow-[0_8px_16px_-8px_var(--b),inset_0_1px_0_rgba(255,255,255,0.35)] ${
-                          fila.estado === "Finalizada"
-                            ? "border-[#4be093]/40 bg-gradient-to-b from-[#26b36a] to-[#177a45] text-white [--b:#2FBF71]"
-                            : fila.estado === "En proceso"
-                              ? "border-[#7fb2ff]/40 bg-gradient-to-b from-[#3b7bf0] to-[#1d4fb8] text-white [--b:#4C8DFF]"
-                              : "border-[#ffd75a]/50 bg-gradient-to-b from-[#FAB701] to-[#c98f00] text-[#2a2000] [--b:#FAB701]"
-                        }`}
-                      >
-                        {fila.estado}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="mt-4 rounded-xl border border-dashed border-fp-line-strong px-4 py-8 text-center text-sm text-fp-dim">
-            Aún no hay llegadas ni recepciones registradas para la fecha de la agenda.
-          </p>
-        )}
-      </section>
-
-      <EstadoPuertas puertas={resumen?.puertas ?? { libres: 0, reservadas: 0, ocupadas: 0, inactivas: 0, total: 0 }} />
-      </div>
     </div>
   );
 }
@@ -723,7 +722,7 @@ function EstadoPuertas({
 }) {
   const filas = [
     { texto: "Libres", n: puertas.libres, color: "#2FBF71" },
-    { texto: "Ocupadas", n: puertas.ocupadas, color: "#F02615" },
+    { texto: "Ocupadas", n: puertas.ocupadas, color: "#2F6FE0" },
     { texto: "Reservadas", n: puertas.reservadas, color: "#FAB701" },
     ...(puertas.inactivas > 0 ? [{ texto: "Inactivas", n: puertas.inactivas, color: "#76797B" }] : []),
   ];

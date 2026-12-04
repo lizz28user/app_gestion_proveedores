@@ -80,6 +80,8 @@ export function Header({
   const { usuario } = useSession();
   const [busqueda, setBusqueda] = useState("");
   const [hora, setHora] = useState<string | null>(null);
+  const [fechaHoy, setFechaHoy] = useState<string | null>(null);
+  const colorRuta = colorDeRuta(pathname);
   const meta =
     PAGE_META[pathname] ??
     (pathname.startsWith("/garita/gestion-recepcion/")
@@ -100,6 +102,8 @@ export function Header({
       second: "2-digit",
       hour12: false,
     });
+    const dia = new Date().toLocaleDateString("es-PE", { weekday: "long", day: "2-digit", month: "2-digit" });
+    setFechaHoy(dia.charAt(0).toUpperCase() + dia.slice(1));
     const tick = () => setHora(formato.format(new Date()));
     tick();
     const id = window.setInterval(tick, 1000);
@@ -158,7 +162,11 @@ export function Header({
       <div className="flex min-w-0 flex-1 items-center gap-3 overflow-visible">
         <span
           aria-hidden="true"
-          className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#F02615] to-[#a3180c] text-white shadow-[0_12px_24px_-8px_rgba(240,38,21,0.85),inset_0_1px_0_rgba(255,255,255,0.35)] sm:inline-flex"
+          className="hidden size-11 shrink-0 items-center justify-center rounded-xl text-white sm:inline-flex"
+          style={{
+            background: `linear-gradient(135deg, ${colorRuta}, ${colorRuta}b3)`,
+            boxShadow: `0 12px 24px -8px ${colorRuta}d9, inset 0 1px 0 rgba(255,255,255,0.35)`,
+          }}
         >
           <svg
             viewBox="0 0 24 24"
@@ -172,9 +180,14 @@ export function Header({
             {iconoDeRuta(pathname)}
           </svg>
         </span>
-        <h1 className="whitespace-nowrap py-1.5 text-lg font-extrabold leading-snug tracking-tight text-fp-ink max-sm:truncate sm:text-[22px] sm:leading-snug">
-          {meta.title}
-        </h1>
+        <div className="min-w-0">
+          <p className="hidden text-[11px] font-bold uppercase tracking-[0.14em] sm:block" style={{ color: colorRuta }} suppressHydrationWarning>
+            {fechaHoy ?? "\u00a0"}
+          </p>
+          <h1 className="whitespace-nowrap text-lg font-extrabold leading-snug tracking-tight text-fp-ink max-sm:truncate sm:text-[22px] sm:leading-tight">
+            {meta.title}
+          </h1>
+        </div>
       </div>
 
       <form role="search" onSubmit={buscar} className="relative hidden md:block">
@@ -192,8 +205,8 @@ export function Header({
           type="search"
           value={busqueda}
           onChange={(event) => setBusqueda(event.target.value)}
-          placeholder="Proveedor, RUC o placa…"
-          className="h-10 w-56 rounded-xl border border-fp-line-strong bg-fp-surface pl-9 pr-3 text-sm text-foreground placeholder:text-fp-faint focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/20 xl:w-72"
+          placeholder="Buscar RUC, proveedor, placa o cita"
+          className="h-10 w-64 rounded-xl border border-fp-line-strong bg-fp-surface pl-9 pr-3 text-sm text-foreground placeholder:text-fp-faint focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/20 xl:w-72"
         />
       </form>
 
@@ -233,6 +246,21 @@ export function Header({
       </div>
     </header>
   );
+}
+
+/** Color de cada módulo: el mismo que usa el menú lateral. */
+function colorDeRuta(pathname: string): string {
+  if (pathname.startsWith("/garita/registro-de-llegada")) return "#4C8DFF";
+  if (pathname.startsWith("/garita/gestion-recepcion")) return "#2FBF71";
+  if (pathname.startsWith("/garita/historico-llegadas")) return "#A48BFF";
+  if (pathname.startsWith("/agendamientos/incidencias")) return "#FF7A45";
+  if (pathname.startsWith("/agendamientos/reportes")) return "#F5C542";
+  if (pathname.startsWith("/agendamientos")) return "#FAB701";
+  if (pathname.startsWith("/datos-maestros/incidencias")) return "#FF6B8B";
+  if (pathname.startsWith("/datos-maestros/cambio-mp")) return "#E86BC0";
+  if (pathname.startsWith("/datos-maestros")) return "#22C3C3";
+  if (pathname.startsWith("/usuarios")) return "#A3A6AE";
+  return "#F02615";
 }
 
 /** Trazos del icono de cada pantalla (mismos símbolos que el panel general). */

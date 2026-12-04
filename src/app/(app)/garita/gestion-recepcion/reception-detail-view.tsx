@@ -12,6 +12,7 @@ import {
   SectionHeader,
   ReadOnlyField,
 } from "@/components/reception/ui";
+import { AvisoBanner, BOTON_PRIMARIO, BOTON_SECUNDARIO } from "@/components/ui/kit";
 import { usePermisos } from "@/lib/use-permisos";
 import { ocsDelProveedor, type OrdenCompraIkf } from "@/lib/citas-del-dia";
 import {
@@ -25,7 +26,7 @@ type Resultado = "sin-rechazo" | "rechazo-parcial" | "rechazo-total";
 const LISTA_RECEPCIONES = "/garita/gestion-recepcion";
 
 const CAMPO =
-  "h-11 w-full rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 text-sm text-slate-900 dark:text-zinc-100 shadow-sm transition-colors placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus-visible:border-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/20 disabled:opacity-60";
+  "h-11 w-full rounded-lg border border-fp-line-strong bg-white dark:bg-zinc-950 px-3 text-sm text-fp-ink shadow-sm transition-colors placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus-visible:border-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/20 disabled:opacity-60";
 
 /** Hora actual del sistema en formato HH:MM (24 h). */
 function horaActual(): string {
@@ -46,6 +47,8 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
 
   // 1. Datos de recepción
   const [puerta, setPuerta] = useState("");
+  // Puertas ya ocupadas por otro proveedor el mismo día (no se pueden reasignar).
+  const [puertasTomadas, setPuertasTomadas] = useState<Map<string, string>>(new Map());
   const [operario, setOperario] = useState("");
   const [horaInicioDescarga, setHoraInicioDescarga] = useState<string | null>(null);
   const [horaFin, setHoraFin] = useState<string | null>(null);
@@ -77,11 +80,23 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
 
   function cargarRecepcion() {
     try {
-      const encontrada = loadRecepciones().find((r) => r.id === receptionId);
+      const lista = loadRecepciones();
+      const encontrada = lista.find((r) => r.id === receptionId);
       if (!encontrada) {
         setLoading(false);
         return;
       }
+
+      // Puertas ocupadas por OTRA recepción no finalizada del mismo día.
+      const diaDe = (r: Reception): string => r.fecha ?? (r.createdAt ?? "").slice(0, 10);
+      const dia = diaDe(encontrada);
+      const tomadas = new Map<string, string>();
+      for (const r of lista) {
+        if (r.id === receptionId || !r.puerta || r.estado === "finalizada") continue;
+        if (diaDe(r) !== dia) continue;
+        tomadas.set(r.puerta, r.proveedor);
+      }
+      setPuertasTomadas(tomadas);
       const incidencias = Array.isArray(encontrada.incidencias) ? encontrada.incidencias : [];
       const estadoInicial: Reception = {
         ...encontrada,
@@ -243,6 +258,13 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
       mostrarMensaje("Puerta y operario responsable son requeridos.", "error");
       return;
     }
+    if (puertasTomadas.has(puerta)) {
+      mostrarMensaje(
+        `La ${etiquetaPuerta(puerta)} ya está asignada a ${puertasTomadas.get(puerta)}. Elige otra puerta.`,
+        "error",
+      );
+      return;
+    }
     setGuardando(true);
     persistir({
       puerta,
@@ -255,12 +277,19 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
     });
     // Vuelve a la lista de Gestión de recepción.
     router.push(LISTA_RECEPCIONES);
-  }, [recepcion, puerta, operario, horaInicioDescarga, horaFin, presentaIncidencias, persistir, router]);
+  }, [recepcion, puerta, operario, horaInicioDescarga, horaFin, presentaIncidencias, persistir, router, puertasTomadas]);
 
   const handleFinalizar = useCallback(() => {
     if (!recepcion) return;
     if (!puerta || !operario) {
       mostrarMensaje("Puerta y operario responsable son requeridos para finalizar.", "error");
+      return;
+    }
+    if (puertasTomadas.has(puerta)) {
+      mostrarMensaje(
+        `La ${etiquetaPuerta(puerta)} ya está asignada a ${puertasTomadas.get(puerta)}. Elige otra puerta.`,
+        "error",
+      );
       return;
     }
     if (!horaInicioDescarga || !horaFin) {
@@ -332,6 +361,7 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
     evaluadas,
     persistir,
     router,
+    puertasTomadas,
   ]);
 
   const duracionDescarga = useMemo(() => {
@@ -348,24 +378,24 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
 
   if (loading) {
     return (
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">Gestionar recepción</h1>
-        <p className="py-10 text-center text-slate-500 dark:text-zinc-400">Cargando recepción…</p>
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5">
+        <h1 className="text-2xl font-extrabold tracking-tight text-fp-ink sm:text-[28px] sm:leading-tight">Gestionar recepción</h1>
+        <p className="py-10 text-center text-sm text-fp-dim">Cargando recepción…</p>
       </div>
     );
   }
 
   if (!recepcion) {
     return (
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">Gestionar recepción</h1>
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-200">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5">
+        <h1 className="text-2xl font-extrabold tracking-tight text-fp-ink sm:text-[28px] sm:leading-tight">Gestionar recepción</h1>
+        <div className="rounded-xl border border-[#F02615]/40 bg-[#F02615]/10 px-4 py-3 text-sm font-medium text-fp-ink">
           No se encontró la recepción solicitada.
         </div>
         <button
           type="button"
           onClick={() => router.push(LISTA_RECEPCIONES)}
-          className="mt-4 inline-flex w-fit items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
+          className={`${BOTON_PRIMARIO} w-fit`}
         >
           Volver a Gestión de recepción
         </button>
@@ -378,36 +408,27 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
   const sinOcs = ocs.length === 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5">
       {/* Encabezado */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="eyebrow">Gestión de recepción</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-fp-ink sm:text-4xl">{recepcion.proveedor}</h1>
-          <p className="mt-1 text-sm text-fp-dim">RUC {recepcion.ruc}</p>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-fp-ink sm:text-[28px] sm:leading-tight">{recepcion.proveedor}</h1>
+          <p className="mt-2 inline-flex h-7 items-center rounded-full border border-fp-line-strong bg-fp-surface px-3 font-mono text-xs font-semibold text-fp-dim">
+            RUC {recepcion.ruc}
+          </p>
         </div>
         <button
           type="button"
           onClick={() => router.push(LISTA_RECEPCIONES)}
-          className="inline-flex size-10 items-center justify-center rounded-lg border border-fp-line bg-fp-surface text-fp-dim transition-colors hover:text-fp-ink"
+          className={BOTON_SECUNDARIO}
           aria-label="Volver a Gestión de recepción"
         >
-          ×
+          ‹ Volver
         </button>
       </header>
 
-      {mensaje && (
-        <div
-          role={mensaje.tipo === "error" ? "alert" : "status"}
-          className={`rounded-xl px-4 py-3 text-sm font-medium ${
-            mensaje.tipo === "exito"
-              ? "border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-900/20 dark:text-emerald-300"
-              : "border border-red-200 bg-red-50 text-red-800 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-200"
-          }`}
-        >
-          {mensaje.texto}
-        </div>
-      )}
+      <AvisoBanner aviso={mensaje} />
 
       {soloLectura ? (
         <div className="flex items-start gap-3 rounded-xl border border-[#FAB701]/35 bg-[#FAB701]/10 px-4 py-3 text-sm text-fp-ink">
@@ -421,7 +442,7 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
       ) : null}
 
       {/* Datos de llegada - Solo lectura */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+      <section className="glass rounded-2xl p-5">
         <SectionHeader number={0} title="Datos de llegada · Solo lectura" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
           <ReadOnlyField label="RUC" value={recepcion.ruc} />
@@ -435,18 +456,28 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
       {/* Secciones editables: se bloquean si el rol no puede modificar */}
       <fieldset disabled={soloLectura} className="flex min-w-0 flex-col gap-4 disabled:opacity-80">
         {/* 1. Datos de recepción */}
-        <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="glass rounded-2xl p-5">
           <SectionHeader number={1} title="Datos de recepción" />
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <ReceptionSelect
-              id="puerta"
-              label="Puerta"
-              value={puerta}
-              onChange={(e) => setPuerta(e.target.value)}
-              options={PUERTAS_ASIGNABLES.map((p) => ({ value: p, label: etiquetaPuerta(p) }))}
-              required
-            />
+            <div className="flex flex-col gap-1.5">
+              <ReceptionSelect
+                id="puerta"
+                label="Puerta"
+                value={puerta}
+                onChange={(e) => setPuerta(e.target.value)}
+                options={PUERTAS_ASIGNABLES.filter(
+                  (p) => p === puerta || !puertasTomadas.has(p),
+                ).map((p) => ({ value: p, label: etiquetaPuerta(p) }))}
+                required
+              />
+              <p className="text-xs text-fp-dim">
+                Solo se listan las puertas libres.{" "}
+                {puertasTomadas.size > 0
+                  ? `${puertasTomadas.size} ya asignada${puertasTomadas.size === 1 ? "" : "s"} a otro proveedor.`
+                  : "Ninguna está ocupada aún."}
+              </p>
+            </div>
             <ReceptionSelect
               id="operario"
               label="Operario responsable"
@@ -494,11 +525,11 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
         </section>
 
         {/* 2. Incidencias */}
-        <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="glass rounded-2xl p-5">
           <SectionHeader number={2} title="Incidencias" />
 
           <div className="mb-4 flex flex-wrap items-center gap-3" role="radiogroup" aria-label="¿Presenta incidencias?">
-            <span className="text-sm font-bold text-slate-600 dark:text-zinc-300">¿Presenta incidencias?</span>
+            <span className="text-sm font-bold text-fp-dim">¿Presenta incidencias?</span>
             {([false, true] as const).map((valor) => (
               <button
                 key={String(valor)}
@@ -526,7 +557,7 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
                 {/* Tipo: lista editable por Supervisor y Administrador */}
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="tipo-incidencia" className="text-sm font-bold text-slate-600 dark:text-zinc-300">
+                    <label htmlFor="tipo-incidencia" className="text-sm font-bold text-fp-dim">
                       Tipo <span className="text-red-500">*</span>
                     </label>
                     {permisos.editar ? (
@@ -560,7 +591,7 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
 
                 {/* OC / SKU: OCs del proveedor según el Reporte IKF */}
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="oc-sku" className="text-sm font-bold text-slate-600 dark:text-zinc-300">
+                  <label htmlFor="oc-sku" className="text-sm font-bold text-fp-dim">
                     OC / SKU <span className="text-red-500">*</span>
                   </label>
                   {sinOcs ? (
@@ -651,7 +682,7 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
                     <button
                       type="button"
                       onClick={agregarTipo}
-                      className="inline-flex h-11 items-center rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800"
+                      className="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm transition focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 bg-[#F02615] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_-12px_rgba(240,38,21,0.95)] hover:brightness-110 focus-visible:ring-4 focus-visible:ring-[#F02615]/30"
                     >
                       Agregar tipo
                     </button>
@@ -667,24 +698,24 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
               </div>
 
               {recepcion.incidencias.length > 0 && (
-                <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-zinc-800">
+                <div className="overflow-x-auto rounded-lg border border-fp-line">
                   <table className="w-full text-sm">
                     <thead>
                       <tr>
-                        <th className="px-4 py-2 text-left">Tipo</th>
-                        <th className="px-4 py-2 text-left">OC / SKU</th>
-                        <th className="px-4 py-2 text-left">Cantidad</th>
-                        <th className="px-4 py-2 text-left">Descripción</th>
-                        <th className="px-4 py-2 text-center">Acción</th>
+                        <th scope="col" className="px-4 py-2 text-left">Tipo</th>
+                        <th scope="col" className="px-4 py-2 text-left">OC / SKU</th>
+                        <th scope="col" className="px-4 py-2 text-left">Cantidad</th>
+                        <th scope="col" className="px-4 py-2 text-left">Descripción</th>
+                        <th scope="col" className="px-4 py-2 text-center">Acción</th>
                       </tr>
                     </thead>
                     <tbody>
                       {recepcion.incidencias.map((inc) => (
                         <tr key={inc.id} className="border-b border-slate-100 last:border-0 dark:border-zinc-800">
-                          <td className="px-4 py-3 text-slate-700 dark:text-zinc-300">{inc.tipo}</td>
-                          <td className="px-4 py-3 text-slate-700 dark:text-zinc-300">{inc.ocSku}</td>
-                          <td className="px-4 py-3 text-slate-700 dark:text-zinc-300">{inc.cantidadAfectada}</td>
-                          <td className="px-4 py-3 text-slate-600 dark:text-zinc-400">{inc.descripcion}</td>
+                          <td className="px-4 py-3 text-fp-ink">{inc.tipo}</td>
+                          <td className="px-4 py-3 text-fp-ink">{inc.ocSku}</td>
+                          <td className="px-4 py-3 text-fp-ink">{inc.cantidadAfectada}</td>
+                          <td className="px-4 py-3 text-fp-dim">{inc.descripcion}</td>
                           <td className="px-4 py-3 text-center">
                             {permisos.eliminar ? (
                               <button
@@ -733,7 +764,7 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
                     onChange={() => setResultado(valor)}
                     className="text-red-600 focus:ring-red-600"
                   />
-                  <span className="text-sm font-medium text-slate-700 dark:text-zinc-300">{texto}</span>
+                  <span className="text-sm font-medium text-fp-ink">{texto}</span>
                 </label>
               ))}
             </div>

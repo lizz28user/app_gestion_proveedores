@@ -62,10 +62,10 @@ export default function CambiarPasswordPage() {
       <div className="w-full max-w-md">
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-8">
           <div className="mx-auto max-w-sm">
-            <h1 className="mb-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50 sm:text-3xl">
+            <h1 className="mb-4 text-2xl font-extrabold tracking-tight text-fp-ink sm:text-[28px] sm:leading-tight">
               Cambiar contraseña
             </h1>
-            <p className="mb-6 text-sm text-slate-500 dark:text-zinc-400">
+            <p className="mb-6 text-sm text-fp-dim">
               Ingresa tu nueva contraseña. Debe tener al menos 8 caracteres.
             </p>
 
@@ -82,7 +82,7 @@ export default function CambiarPasswordPage() {
               <div>
                 <label
                   htmlFor="password-actual"
-                  className="block text-sm font-medium text-slate-700 dark:text-zinc-300"
+                  className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-fp-ink"
                 >
                   Contraseña actual (temporal)
                 </label>
@@ -100,7 +100,7 @@ export default function CambiarPasswordPage() {
               <div>
                 <label
                   htmlFor="password-nueva"
-                  className="block text-sm font-medium text-slate-700 dark:text-zinc-300"
+                  className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-fp-ink"
                 >
                   Nueva contraseña
                 </label>
@@ -119,7 +119,7 @@ export default function CambiarPasswordPage() {
               <div>
                 <label
                   htmlFor="password-confirmar"
-                  className="block text-sm font-medium text-slate-700 dark:text-zinc-300"
+                  className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-fp-ink"
                 >
                   Confirmar nueva contraseña
                 </label>
@@ -139,7 +139,7 @@ export default function CambiarPasswordPage() {
                 type="submit"
                 disabled={guardando}
                 aria-busy={guardando}
-                className="flex w-full justify-center rounded-lg bg-red-700 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#F02615] px-4 text-sm font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_-12px_rgba(240,38,21,0.95)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/30 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {guardando ? "Guardando…" : "Cambiar contraseña"}
               </button>

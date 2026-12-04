@@ -8,9 +8,10 @@ import { loginSchema, type LoginFormValues } from "@/lib/auth";
 const inputClasses =
   "block h-[52px] w-full rounded-full border border-[#d9dadd] bg-[#ffffff] pl-12 pr-4 text-base text-[#161618] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow] placeholder:text-[#8a8c90] focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/20 aria-invalid:border-red-500";
 
-const etiquetaClasses = "text-[15px] font-bold text-white";
-
-export function LoginForm() {
+/** `claro`: el formulario va sobre un fondo claro (vidrio): etiquetas en oscuro. */
+export function LoginForm({ claro = false }: { claro?: boolean }) {
+  const etiquetaClasses = `text-[15px] font-bold ${claro ? "text-[#1d1f23]" : "text-white"}`;
+  const errorClasses = `text-sm font-medium ${claro ? "text-[#c01b0c]" : "text-[#ff8a7d]"}`;
   const [authError, setAuthError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [verPassword, setVerPassword] = useState(false);
@@ -116,7 +117,7 @@ export function LoginForm() {
         </div>
 
         {errors.dni ? (
-          <p id="dni-error" role="alert" className="text-sm font-medium text-[#ff8a7d]">
+          <p id="dni-error" role="alert" className={errorClasses}>
             {errors.dni.message}
           </p>
         ) : null}
@@ -181,7 +182,7 @@ export function LoginForm() {
         </div>
 
         {errors.password ? (
-          <p id="password-error" role="alert" className="text-sm font-medium text-[#ff8a7d]">
+          <p id="password-error" role="alert" className={errorClasses}>
             {errors.password.message}
           </p>
         ) : null}

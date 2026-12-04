@@ -18,6 +18,8 @@ type NavItem = {
   href: string;
   label: string;
   icon: (props: IconProps) => ReactNode;
+  /** Color del módulo: ícono y recuadro en el menú. */
+  color: string;
 };
 
 type NavSection = {
@@ -37,16 +39,19 @@ const SECTIONS: NavSection[] = [
         href: "/garita/registro-de-llegada",
         label: "Registro de llegada",
         icon: ClockIcon,
+        color: "#4C8DFF",
       },
       {
         href: "/garita/gestion-recepcion",
         label: "Gestión de recepción",
         icon: ClipboardCheckIcon,
+        color: "#2FBF71",
       },
       {
         href: "/garita/historico-llegadas",
         label: "Histórico de llegadas",
         icon: HistoryIcon,
+        color: "#A48BFF",
       },
     ],
   },
@@ -59,16 +64,19 @@ const SECTIONS: NavSection[] = [
         href: "/agendamientos/dashboard",
         label: "Dashboard",
         icon: GridIcon,
+        color: "#FAB701",
       },
       {
         href: "/agendamientos/incidencias-de-proveedores",
         label: "Incidencias de proveedores",
         icon: AlertTriangleIcon,
+        color: "#FF7A45",
       },
       {
         href: "/agendamientos/reportes-de-citas",
         label: "Reportes de citas",
         icon: CalendarIcon,
+        color: "#F5C542",
       },
     ],
   },
@@ -81,16 +89,19 @@ const SECTIONS: NavSection[] = [
         href: "/datos-maestros/incidencias",
         label: "Incidencias",
         icon: AlertCircleIcon,
+        color: "#FF6B8B",
       },
       {
         href: "/datos-maestros/cambio-mp",
         label: "Cambio MP",
         icon: RefreshIcon,
+        color: "#E86BC0",
       },
       {
         href: "/datos-maestros/catalogo-de-productos",
         label: "Catálogo de productos",
         icon: PackageIcon,
+        color: "#22C3C3",
       },
     ],
   },
@@ -103,6 +114,7 @@ const SECTIONS: NavSection[] = [
         href: "/usuarios",
         label: "Gestión de usuarios",
         icon: UsersIcon,
+        color: "#A3A6AE",
       },
     ],
   },
@@ -206,6 +218,7 @@ export function SidebarContent({
                 href: "/dashboard",
                 label: "Panel general",
                 icon: GridIcon,
+                color: "#F02615",
               }}
               active={pathname === "/dashboard"}
               collapsed={collapsed}
@@ -355,23 +368,26 @@ function SidebarLink({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       title={collapsed ? item.label : undefined}
-      className={`group relative flex h-10 items-center rounded-xl text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-        collapsed ? "justify-center px-2" : "gap-3 px-3"
+      className={`group relative flex h-11 items-center rounded-xl border text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+        collapsed ? "justify-center px-1.5" : "gap-3 px-2"
       } ${
         active
-          ? "bg-gradient-to-r from-[#F02615]/25 to-transparent font-semibold text-fp-ink shadow-[inset_0_1px_0_var(--glass-highlight)]"
-          : "text-fp-dim hover:bg-fp-surface-hover hover:text-fp-ink"
+          ? "border-[#F02615]/70 bg-[#F02615]/15 font-semibold text-fp-ink shadow-[0_8px_22px_-14px_rgba(240,38,21,0.9)]"
+          : "border-transparent text-fp-dim hover:bg-fp-surface-hover hover:text-fp-ink"
       }`}
     >
-      {active && (
-        <span
-          aria-hidden="true"
-          className="absolute inset-y-2.5 left-0 w-[3px] rounded-full bg-[#F02615] shadow-[0_0_12px_#F02615]"
-        />
-      )}
-      <Icon
-        className={`size-[18px] shrink-0 ${active ? "text-[#F02615]" : "text-fp-faint group-hover:text-fp-dim"}`}
-      />
+      <span
+        aria-hidden="true"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full border transition-transform group-hover:scale-105"
+        style={{
+          color: item.color,
+          background: "var(--fp-icon-tile)",
+          borderColor: `${item.color}80`,
+          boxShadow: `inset 0 1px 0 rgba(255,255,255,0.06), 0 0 0 1px ${item.color}26, 0 4px 10px -5px ${item.color}`,
+        }}
+      >
+        <Icon className="size-[17px]" />
+      </span>
       {!collapsed && <span className="truncate">{item.label}</span>}
     </Link>
   );

@@ -361,6 +361,42 @@ export type OrdenCompraIkf = {
   unidades: number;
 };
 
+/** Agrupa las OC del IKF (una fila por OC) por RUC de proveedor, sin repetir OC. */
+export function ocsPorProveedor(filas: Fila[]): Map<string, OrdenCompraIkf[]> {
+  const porRuc = new Map<string, Map<string, OrdenCompraIkf>>();
+  for (const fila of filas) {
+    const ruc = String(campo(fila, "RUC Proveedor", "RUC") ?? "").trim();
+    const oc = String(campo(fila, "Orden de Compra", "OC") ?? "")
+      .trim()
+      .replace(/\.0+$/, "");
+    if (!ruc || !oc) continue;
+    if (!porRuc.has(ruc)) porRuc.set(ruc, new Map());
+    const mapa = porRuc.get(ruc)!;
+    const unidades = parseNumeroSeguro(campo(fila, "Unidades Estimadas"));
+    const actual = mapa.get(oc);
+    if (actual) {
+      actual.unidades += unidades;
+    } else {
+      mapa.set(oc, {
+        oc,
+        numeroCita: String(campo(fila, "Número de Cita") ?? "").trim(),
+        horaInicio: normalizarHora(campo(fila, "Hora Inicio")),
+        unidades,
+      });
+    }
+  }
+  const resultado = new Map<string, OrdenCompraIkf[]>();
+  for (const [ruc, mapa] of porRuc) {
+    resultado.set(
+      ruc,
+      [...mapa.values()]
+        .map((o) => ({ ...o, unidades: Math.round(o.unidades) }))
+        .sort((a, b) => a.oc.localeCompare(b.oc, "es", { numeric: true })),
+    );
+  }
+  return resultado;
+}
+
 /** OCs del proveedor (por RUC) en el IKF asignado a Garita, sin repetir. */
 export function ocsDelProveedor(ruc: string): OrdenCompraIkf[] {
   try {

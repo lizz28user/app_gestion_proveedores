@@ -21,6 +21,7 @@ export type EstadoIncidencia = (typeof ESTADOS_INCIDENCIA)[number];
 
 export type IncidenciaProveedor = {
   id: string;
+  ticket: string; // Código legible tipo ticket, p. ej. IP-0001
   fecha: string; // YYYY-MM-DD
   proveedor: string;
   motivo: MotivoIncidencia;
@@ -46,9 +47,51 @@ export const LS_INCIDENCIAS_KEY = "portal-proveedores:incidencias-proveedores";
 
 const incidenciaGuardadaSchema = incidenciaSchema.extend({
   id: z.string(),
+  ticket: z.string().optional().default(""),
   fechaResolucion: z.string().nullable(),
   origen: z.enum(["manual", "dashboard"]).optional(),
 });
+
+/** Prefijo del código de ticket de estas incidencias. */
+export const PREFIJO_TICKET_PROVEEDOR = "IP";
+
+/** Extrae el número correlativo de un ticket (0 si no tiene). */
+function numeroDeTicket(ticket: string | undefined): number {
+  const m = /(\d+)\s*$/.exec(ticket ?? "");
+  return m ? Number(m[1]) : 0;
+}
+
+/** Da formato a un ticket: IP-0001. */
+export function formatearTicketProveedor(numero: number): string {
+  return `${PREFIJO_TICKET_PROVEEDOR}-${String(numero).padStart(4, "0")}`;
+}
+
+/** Mayor número de ticket presente en la lista. */
+function maxNumeroTicket(lista: IncidenciaProveedor[]): number {
+  return lista.reduce((m, i) => Math.max(m, numeroDeTicket(i.ticket)), 0);
+}
+
+/** Siguiente ticket correlativo a partir de la lista actual. */
+export function siguienteTicketProveedor(lista: IncidenciaProveedor[]): string {
+  return formatearTicketProveedor(maxNumeroTicket(lista) + 1);
+}
+
+/** Numera (por orden de fecha) las incidencias que no tengan ticket. */
+function asignarTicketsFaltantes(
+  lista: IncidenciaProveedor[],
+): { lista: IncidenciaProveedor[]; cambiado: boolean } {
+  const faltan = lista.filter((i) => !i.ticket);
+  if (faltan.length === 0) return { lista, cambiado: false };
+  let max = maxNumeroTicket(lista);
+  const asignado = new Map<string, string>();
+  for (const i of [...faltan].sort((a, b) => a.fecha.localeCompare(b.fecha))) {
+    asignado.set(i.id, formatearTicketProveedor(++max));
+  }
+  return {
+    lista: lista.map((i) => (i.ticket ? i : { ...i, ticket: asignado.get(i.id) ?? i.ticket })),
+    cambiado: true,
+  };
+}
 
 function generarId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -76,7 +119,10 @@ export function cargarIncidencias(): IncidenciaProveedor[] {
       }
       incidencias.push(inc);
     }
-    return incidencias;
+    // Asigna un ticket a las incidencias antiguas que todavía no lo tienen.
+    const { lista, cambiado } = asignarTicketsFaltantes(incidencias);
+    if (cambiado) guardarIncidencias(lista);
+    return lista;
   } catch {
     return [];
   }
@@ -94,6 +140,7 @@ export function crearIncidencia(
   const resuelta = values.estado === "Resuelta";
   return {
     id: existente?.id ?? generarId(),
+    ticket: existente?.ticket || siguienteTicketProveedor(cargarIncidencias()),
     fecha: values.fecha,
     proveedor: values.proveedor.trim(),
     motivo: values.motivo,
@@ -139,6 +186,7 @@ export function registrarIncidenciasSinCita(
       .map((i) => claveProveedor(i.proveedor))
   );
 
+  let numTicket = maxNumeroTicket(actuales);
   const nuevas: IncidenciaProveedor[] = [];
   for (const proveedor of proveedores) {
     const clave = claveProveedor(proveedor);
@@ -146,6 +194,7 @@ export function registrarIncidenciasSinCita(
     existentes.add(clave);
     nuevas.push({
       id: generarId(),
+      ticket: formatearTicketProveedor(++numTicket),
       fecha,
       proveedor: proveedor.trim(),
       motivo: MOTIVO_SIN_CITA,

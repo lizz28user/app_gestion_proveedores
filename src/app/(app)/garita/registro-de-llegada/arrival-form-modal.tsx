@@ -330,7 +330,7 @@ export function ArrivalFormModal({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/55 backdrop-blur-sm"
       />
 
       <div
@@ -338,12 +338,12 @@ export function ArrivalFormModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="arrival-form-title"
-        className="relative my-4 w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 sm:my-0 sm:p-7"
+        className="glass relative my-4 w-full max-w-3xl rounded-[20px] !bg-[var(--drawer)] p-5 sm:my-0 sm:p-6"
       >
         <div className="flex items-center justify-between gap-3">
           <h2
             id="arrival-form-title"
-            className="text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-50"
+            className="text-base font-bold tracking-tight text-fp-ink"
           >
             Registrar llegada
           </h2>
@@ -415,10 +415,10 @@ export function ArrivalFormModal({
                           onClick={() => applyProvider(provider)}
                           className="flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left transition-colors hover:bg-red-50 focus-visible:bg-red-50 focus-visible:outline-none dark:hover:bg-red-500/10 dark:focus-visible:bg-red-500/10"
                         >
-                          <span className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                          <span className="text-sm font-semibold text-fp-ink">
                             {provider.nombre}
                           </span>
-                          <span className="text-xs text-slate-500 dark:text-zinc-400">
+                          <span className="text-xs text-fp-dim">
                             RUC {provider.ruc}
                             {scheduledHours[provider.ruc]
                               ? ` · Agendado ${scheduledHours[provider.ruc]}`
@@ -433,7 +433,7 @@ export function ArrivalFormModal({
 
               <p
                 id="ruc-help"
-                className="text-xs text-slate-500 dark:text-zinc-400"
+                className="text-xs text-fp-dim"
               >
                 Escribe RUC o nombre para ver sugerencias del maestro.
               </p>
@@ -451,7 +451,7 @@ export function ArrivalFormModal({
                 <p
                   id="ruc-error"
                   role="alert"
-                  className="text-sm text-red-600 dark:text-red-400"
+                  className="text-sm font-medium text-[#F02615]"
                 >
                   {errors.ruc.message}
                 </p>
@@ -478,7 +478,7 @@ export function ArrivalFormModal({
                 <p
                   id="fecha-error"
                   role="alert"
-                  className="text-sm text-red-600 dark:text-red-400"
+                  className="text-sm font-medium text-[#F02615]"
                 >
                   {errors.fecha.message}
                 </p>
@@ -504,7 +504,7 @@ export function ArrivalFormModal({
                 <p
                   id="proveedor-error"
                   role="alert"
-                  className="text-sm text-red-600 dark:text-red-400"
+                  className="text-sm font-medium text-[#F02615]"
                 >
                   {errors.proveedor.message}
                 </p>
@@ -516,7 +516,7 @@ export function ArrivalFormModal({
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div className="flex flex-col gap-2">
-              <span className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-zinc-100">
+              <span className="flex items-center gap-2 text-sm font-bold text-fp-ink">
                 <ClockIcon className="size-5" />
                 Llegada (Hora)
               </span>
@@ -535,7 +535,7 @@ export function ArrivalFormModal({
                 />
                 <span
                   aria-hidden="true"
-                  className="h-6 w-px bg-slate-300 dark:bg-zinc-700"
+                  className="h-6 w-px bg-[var(--fp-line-strong)]"
                 />
                 <button
                   type="button"
@@ -548,7 +548,7 @@ export function ArrivalFormModal({
               </div>
 
               {errors.hora ? (
-                <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                <p role="alert" className="text-sm font-medium text-[#F02615]">
                   {errors.hora.message}
                 </p>
               ) : null}
@@ -578,7 +578,7 @@ export function ArrivalFormModal({
 
               <p
                 id="hora-solicitada-help"
-                className="text-xs text-slate-500 dark:text-zinc-400"
+                className="text-xs text-fp-dim"
               >
                 Se completa con la primera cita del proveedor en el reporte.
               </p>
@@ -587,7 +587,7 @@ export function ArrivalFormModal({
                 <p
                   id="hora-solicitada-error"
                   role="alert"
-                  className="text-sm text-red-600 dark:text-red-400"
+                  className="text-sm font-medium text-[#F02615]"
                 >
                   {errors.horaSolicitada.message}
                 </p>
@@ -622,11 +622,11 @@ export function ArrivalFormModal({
                     </option>
                   ))}
                 </select>
-                <ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-500 dark:text-zinc-400" />
+                <ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-fp-dim" />
               </div>
 
               <div className="flex items-center gap-2 pt-2">
-                <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                <span className="text-xs font-medium text-fp-dim">
                   Estado calculado:
                 </span>
                 {(() => {
@@ -643,7 +643,7 @@ export function ArrivalFormModal({
 
               <p
                 id="estado-llegada-help"
-                className="text-xs text-slate-500 dark:text-zinc-400"
+                className="text-xs text-fp-dim"
               >
                 Se calcula automáticamente comparando la llegada con la hora
                 solicitada (tolerancia de 15 min).
@@ -653,7 +653,7 @@ export function ArrivalFormModal({
                 <p
                   id="estado-llegada-error"
                   role="alert"
-                  className="text-sm text-red-600 dark:text-red-400"
+                  className="text-sm font-medium text-[#F02615]"
                 >
                   {errors.estadoLlegada.message}
                 </p>
@@ -684,12 +684,12 @@ export function ArrivalFormModal({
                     </option>
                   ))}
                 </select>
-                <ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-500 dark:text-zinc-400" />
+                <ChevronDownIcon className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-fp-dim" />
               </div>
 
               <p
                 id="homologacion-help"
-                className="text-xs text-slate-500 dark:text-zinc-400"
+                className="text-xs text-fp-dim"
               >
                 Vigente / Vencida / No homologado
               </p>
@@ -698,7 +698,7 @@ export function ArrivalFormModal({
                 <p
                   id="homologacion-error"
                   role="alert"
-                  className="text-sm text-red-600 dark:text-red-400"
+                  className="text-sm font-medium text-[#F02615]"
                 >
                   {errors.homologacion.message}
                 </p>
@@ -723,7 +723,7 @@ export function ArrivalFormModal({
               />
               <p
                 id="unidades-estimadas-help"
-                className="text-xs text-slate-500 dark:text-zinc-400"
+                className="text-xs text-fp-dim"
               >
                 Del reporte de citas IKF
               </p>
@@ -731,7 +731,7 @@ export function ArrivalFormModal({
                 <p
                   id="unidades-estimadas-error"
                   role="alert"
-                  className="text-sm text-red-600 dark:text-red-400"
+                  className="text-sm font-medium text-[#F02615]"
                 >
                   {errors.unidadesEstimadas.message}
                 </p>
@@ -757,7 +757,7 @@ export function ArrivalFormModal({
                 <p
                   id="conductor-error"
                   role="alert"
-                  className="text-sm text-red-600 dark:text-red-400"
+                  className="text-sm font-medium text-[#F02615]"
                 >
                   {errors.conductor.message}
                 </p>
@@ -783,7 +783,7 @@ export function ArrivalFormModal({
                 <p
                   id="licencia-error"
                   role="alert"
-                  className="text-sm text-red-600 dark:text-red-400"
+                  className="text-sm font-medium text-[#F02615]"
                 >
                   {errors.licencia.message}
                 </p>
@@ -806,7 +806,7 @@ export function ArrivalFormModal({
                 <p
                   id="placa-error"
                   role="alert"
-                  className="text-sm text-red-600 dark:text-red-400"
+                  className="text-sm font-medium text-[#F02615]"
                 >
                   {errors.placa.message}
                 </p>
@@ -820,14 +820,14 @@ export function ArrivalFormModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-11 items-center justify-center rounded-lg border border-red-700 px-5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-red-500 dark:text-red-400 dark:hover:bg-red-500/10 dark:focus-visible:ring-offset-zinc-900"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm transition focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 border border-fp-line-strong bg-fp-surface font-semibold text-fp-ink hover:bg-fp-surface-hover focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-red-700 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-900"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm transition focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 bg-[#F02615] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_-12px_rgba(240,38,21,0.95)] hover:brightness-110 focus-visible:ring-4 focus-visible:ring-[#F02615]/30"
               >
                 {isSaving ? (
                   <>
@@ -886,7 +886,7 @@ function FieldLabel({
   return (
     <label
       htmlFor={htmlFor}
-      className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-zinc-100"
+      className="flex items-center gap-2 text-sm font-bold text-fp-ink"
     >
       <span aria-hidden="true" className="text-slate-800 dark:text-zinc-200">
         {icon}

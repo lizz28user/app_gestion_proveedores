@@ -18,6 +18,15 @@ import {
 import { todayIso } from "@/lib/utils";
 import { usePermisos } from "@/lib/use-permisos";
 import {
+  AvisoBanner,
+  BOTON_PELIGRO,
+  BOTON_PRIMARIO,
+  BOTON_SECUNDARIO,
+  Chip,
+  Encabezado,
+  Pagina,
+} from "@/components/ui/kit";
+import {
   CheckIcon,
   ClockIcon,
   DownloadIcon,
@@ -60,7 +69,7 @@ function GaugeCard({
   const dashOffset = circunferencia - porcentaje * circunferencia;
 
   return (
-    <article className="relative flex flex-col items-center overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <article className="glass relative flex flex-col items-center overflow-hidden rounded-2xl p-5">
       <div
         className="absolute inset-x-0 top-0 h-1"
         style={{ backgroundColor: color }}
@@ -74,7 +83,7 @@ function GaugeCard({
         >
           {icon}
         </span>
-        <p className="text-sm font-semibold text-slate-600 dark:text-zinc-300">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-fp-dim">
           {label}
         </p>
       </div>
@@ -86,7 +95,7 @@ function GaugeCard({
             stroke="currentColor"
             strokeWidth="14"
             strokeLinecap="round"
-            className="text-slate-200 dark:text-zinc-800"
+            className="text-[var(--fp-track)]"
           />
           <path
             d="M 10 60 A 50 50 0 0 1 110 60"
@@ -99,11 +108,11 @@ function GaugeCard({
             className="transition-all duration-700 ease-out"
           />
         </svg>
-        <span className="absolute bottom-0 text-4xl font-black text-slate-900 dark:text-zinc-50">
+        <span className="absolute bottom-0 text-[34px] font-extrabold leading-none tracking-tight tabular-nums text-fp-ink">
           {value}
         </span>
       </div>
-      <p className="mt-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
+      <p className="mt-3 text-[10px] font-bold uppercase tracking-widest text-fp-dim">
         Registros
       </p>
     </article>
@@ -149,6 +158,7 @@ export function IncidenciasView() {
       .filter((i) => {
         if (texto) {
           const coincide =
+            i.ticket.toLowerCase().includes(texto) ||
             i.proveedor.toLowerCase().includes(texto) ||
             i.observaciones.toLowerCase().includes(texto) ||
             i.motivo.toLowerCase().includes(texto);
@@ -262,7 +272,7 @@ export function IncidenciasView() {
     persistir(lista);
     setAviso({
       tipo: "exito",
-      texto: editando ? "Incidencia actualizada." : "Incidencia registrada.",
+      texto: editando ? "Incidencia actualizada." : `Ticket ${nueva.ticket} registrado.`,
     });
     cerrarModal();
   };
@@ -300,8 +310,9 @@ export function IncidenciasView() {
   const exportar = () => {
     if (filtradas.length === 0) return;
     const filas: Array<Array<string | number>> = [
-      ["Fecha", "Proveedor", "Motivo", "Observaciones", "Estado", "Tiempo"],
+      ["Ticket", "Fecha", "Proveedor", "Motivo", "Observaciones", "Estado", "Tiempo"],
       ...filtradas.map((i) => [
+        i.ticket,
         formatearFecha(i.fecha),
         i.proveedor,
         i.motivo,
@@ -329,24 +340,23 @@ export function IncidenciasView() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      {aviso && (
-        <div
-          role="status"
-          className={`rounded-xl px-4 py-3 text-sm font-medium ${
-            aviso.tipo === "exito"
-              ? "border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-900/20 dark:text-emerald-200"
-              : "border border-red-200 bg-red-50 text-red-800 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-200"
-          }`}
-        >
-          {aviso.texto}
-        </div>
-      )}
+    <Pagina>
+      <Encabezado
+        modulo="Agendamientos"
+        titulo="Incidencias de proveedores"
+        meta={
+          <>
+            <Chip>{incidencias.length} registro{incidencias.length === 1 ? "" : "s"}</Chip>
+            {criticas > 0 ? <Chip tono="peligro">{criticas} crítica{criticas === 1 ? "" : "s"}</Chip> : null}
+          </>
+        }
+      />
+      <AvisoBanner aviso={aviso} />
 
       {/* Indicadores de Rendimiento */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 border-t-4 border-t-[#E3001B] bg-white shadow-sm dark:border-zinc-800 dark:border-t-[#E3001B] dark:bg-zinc-900">
-        <div className="p-4 sm:p-6">
-          <h2 className="text-xl font-bold text-slate-900 dark:text-zinc-50">
+      <section className="glass overflow-hidden rounded-2xl">
+        <div className="p-5">
+          <h2 className="text-base font-bold tracking-tight text-fp-ink">
             Indicadores de Rendimiento
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -377,7 +387,7 @@ export function IncidenciasView() {
               <button
                 type="button"
                 onClick={() => setSoloCriticas((v) => !v)}
-                className="ml-auto rounded-lg border border-[#F02615]/40 px-3 py-1.5 text-xs font-bold text-[#F02615] transition hover:bg-[#F02615]/10"
+                className={`${BOTON_PELIGRO} ml-auto`}
               >
                 {soloCriticas ? "Ver todas" : "Ver solo críticas"}
               </button>
@@ -387,14 +397,14 @@ export function IncidenciasView() {
       </section>
 
       {/* Listado de registros */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="space-y-4 border-b border-slate-200 bg-slate-50 p-4 dark:border-zinc-800 dark:bg-zinc-950 sm:p-5">
+      <section className="glass overflow-hidden rounded-2xl">
+        <div className="space-y-4 border-b border-fp-line p-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-zinc-50">
+              <h2 className="text-base font-bold tracking-tight text-fp-ink">
                 Listado de registros
               </h2>
-              <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">
+              <p className="mt-1 text-xs text-fp-dim">
                 {filtradas.length} de {incidencias.length} registros
               </p>
             </div>
@@ -403,7 +413,7 @@ export function IncidenciasView() {
                 type="button"
                 onClick={exportar}
                 disabled={filtradas.length === 0}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className={BOTON_SECUNDARIO}
               >
                 <DownloadIcon className="size-4" />
                 Exportar
@@ -412,7 +422,7 @@ export function IncidenciasView() {
                 <button
                   type="button"
                   onClick={abrirNueva}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#E3001B] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-red-700"
+                  className={BOTON_PRIMARIO}
                 >
                   <PlusIcon className="size-4" />
                   Nueva incidencia
@@ -433,7 +443,7 @@ export function IncidenciasView() {
                 className={`${INPUT_CLASES} pl-9`}
               />
             </div>
-            <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fp-dim">
               Desde
               <input
                 type="date"
@@ -442,7 +452,7 @@ export function IncidenciasView() {
                 className={`${INPUT_CLASES} w-auto`}
               />
             </label>
-            <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fp-dim">
               Hasta
               <input
                 type="date"
@@ -494,7 +504,7 @@ export function IncidenciasView() {
                 <button
                   type="button"
                   onClick={eliminarSeleccionadas}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#E3001B] px-3 py-1.5 text-xs font-bold text-white hover:bg-red-700"
+                  className={BOTON_PRIMARIO}
                 >
                   <XIcon className="size-3.5" />
                   Eliminar
@@ -523,6 +533,7 @@ export function IncidenciasView() {
                   ) : null}
                 </th>
                 {[
+                  "Ticket",
                   "Fecha",
                   "Proveedor",
                   "Motivo",
@@ -541,12 +552,12 @@ export function IncidenciasView() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+            <tbody className="divide-y divide-[var(--fp-line)]">
               {filtradas.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
-                    className="px-4 py-14 text-center text-sm text-slate-500 dark:text-zinc-400"
+                    colSpan={9}
+                    className="px-4 py-14 text-center text-sm text-fp-dim"
                   >
                     No se encontraron registros.
                   </td>
@@ -570,10 +581,15 @@ export function IncidenciasView() {
                         />
                       ) : null}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-zinc-300">
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span className="inline-flex items-center rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 font-mono text-[12px] font-bold text-slate-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                        {incidencia.ticket}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-fp-dim">
                       {formatearFecha(incidencia.fecha)}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-slate-800 dark:text-zinc-100">
+                    <td className="px-4 py-3 font-semibold text-fp-ink">
                       {incidencia.proveedor}
                       {incidencia.origen === "dashboard" ? (
                         <span className="mt-0.5 block text-[11px] font-medium text-fp-faint">
@@ -581,10 +597,10 @@ export function IncidenciasView() {
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3 text-slate-600 dark:text-zinc-300">
+                    <td className="px-4 py-3 text-fp-dim">
                       {incidencia.motivo}
                     </td>
-                    <td className="max-w-xs px-4 py-3 text-slate-500 dark:text-zinc-400">
+                    <td className="max-w-xs px-4 py-3 text-fp-dim">
                       <span className="line-clamp-2">
                         {incidencia.observaciones}
                       </span>
@@ -601,7 +617,7 @@ export function IncidenciasView() {
                         className={
                           esCritica(incidencia)
                             ? "font-bold text-[#F02615]"
-                            : "text-slate-600 dark:text-zinc-300"
+                            : "text-fp-dim"
                         }
                       >
                         {textoTranscurrido(incidencia)}
@@ -670,7 +686,7 @@ export function IncidenciasView() {
               <div>
                 <h2
                   id="titulo-incidencia"
-                  className="text-xl font-bold text-slate-900 dark:text-zinc-50"
+                  className="text-base font-bold tracking-tight text-fp-ink"
                 >
                   {editando ? "Editar registro" : "Nueva Incidencia"}
                 </h2>
@@ -689,7 +705,7 @@ export function IncidenciasView() {
               <div>
                 <label
                   htmlFor="incidencia-proveedor"
-                  className="mb-1 block text-sm font-semibold text-slate-700 dark:text-zinc-200"
+                  className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-fp-ink"
                 >
                   Proveedor
                 </label>
@@ -708,7 +724,7 @@ export function IncidenciasView() {
                   placeholder="Nombre del proveedor"
                 />
                 {errores.proveedor && (
-                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                  <p className="mt-1 text-xs font-medium text-[#F02615]">
                     {errores.proveedor}
                   </p>
                 )}
@@ -718,7 +734,7 @@ export function IncidenciasView() {
                 <div>
                   <label
                     htmlFor="incidencia-fecha"
-                    className="mb-1 block text-sm font-semibold text-slate-700 dark:text-zinc-200"
+                    className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-fp-ink"
                   >
                     Fecha
                   </label>
@@ -736,7 +752,7 @@ export function IncidenciasView() {
                     className={INPUT_CLASES}
                   />
                   {errores.fecha && (
-                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                    <p className="mt-1 text-xs font-medium text-[#F02615]">
                       {errores.fecha}
                     </p>
                   )}
@@ -745,7 +761,7 @@ export function IncidenciasView() {
                 <div>
                   <label
                     htmlFor="incidencia-estado"
-                    className="mb-1 block text-sm font-semibold text-slate-700 dark:text-zinc-200"
+                    className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-fp-ink"
                   >
                     Estado
                   </label>
@@ -772,7 +788,7 @@ export function IncidenciasView() {
               <div>
                 <label
                   htmlFor="incidencia-motivo"
-                  className="mb-1 block text-sm font-semibold text-slate-700 dark:text-zinc-200"
+                  className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-fp-ink"
                 >
                   Motivo
                 </label>
@@ -798,7 +814,7 @@ export function IncidenciasView() {
               <div>
                 <label
                   htmlFor="incidencia-observaciones"
-                  className="mb-1 block text-sm font-semibold text-slate-700 dark:text-zinc-200"
+                  className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-fp-ink"
                 >
                   Observaciones
                 </label>
@@ -817,7 +833,7 @@ export function IncidenciasView() {
                   placeholder="Detalle de la incidencia"
                 />
                 {errores.observaciones && (
-                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                  <p className="mt-1 text-xs font-medium text-[#F02615]">
                     {errores.observaciones}
                   </p>
                 )}
@@ -833,7 +849,7 @@ export function IncidenciasView() {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#E3001B] px-4 py-2 text-sm font-bold text-white hover:bg-red-700"
+                  className={BOTON_PRIMARIO}
                 >
                   <CheckIcon className="size-4" />
                   {editando ? "Guardar cambios" : "Registrar incidencia"}
@@ -843,6 +859,6 @@ export function IncidenciasView() {
           </div>
         </div>
       )}
-    </div>
+    </Pagina>
   );
 }

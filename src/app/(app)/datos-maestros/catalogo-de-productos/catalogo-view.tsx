@@ -29,10 +29,10 @@ import { DownloadIcon, PlusIcon, SearchIcon, XIcon } from "@/components/icons";
 
 type AccionPendiente = { tipo: "cargar"; archivo: File } | { tipo: "vaciar" } | null;
 
-type Columna = "sku" | "descripcion" | "mp" | "undsPallet" | "cargaTitan";
+type Columna = "sku" | "ean" | "descripcion" | "mp" | "undsPallet" | "cargaTitan";
 type Filtros = Record<Columna, string>;
 
-const FILTROS_VACIOS: Filtros = { sku: "", descripcion: "", mp: "", undsPallet: "", cargaTitan: "" };
+const FILTROS_VACIOS: Filtros = { sku: "", ean: "", descripcion: "", mp: "", undsPallet: "", cargaTitan: "" };
 
 /** Valor especial del filtro para buscar productos sin dato en esa columna. */
 const SIN_DATO = "__vacio__";
@@ -153,11 +153,12 @@ export function CatalogoView() {
   const filtrados = useMemo(() => {
     const q = normalizar(busqueda);
     return productos.filter((p) => {
-      if (q && ![p.sku, p.descripcion, p.mp, p.undsPallet, p.cargaTitan].some((v) => normalizar(v).includes(q))) {
+      if (q && ![p.sku, p.ean ?? "", p.descripcion, p.mp, p.undsPallet, p.cargaTitan].some((v) => normalizar(v).includes(q))) {
         return false;
       }
       return (
         coincide(p.sku, filtros.sku, false) &&
+        coincide(p.ean ?? "", filtros.ean, false) &&
         coincide(p.descripcion, filtros.descripcion, false) &&
         coincide(p.mp, filtros.mp, opciones.mp.usarLista) &&
         coincide(p.undsPallet, filtros.undsPallet, opciones.undsPallet.usarLista) &&
@@ -209,15 +210,15 @@ export function CatalogoView() {
 
   function exportar() {
     descargarExcel(`Catalogo_Productos_${fechaArchivo()}.xlsx`, "Catálogo", [
-      ["SKU", "Descripción", "MP", "Unds PALLET", "CARGA TITAN"],
-      ...filtrados.map((p) => [p.sku, p.descripcion, p.mp, p.undsPallet, p.cargaTitan]),
+      ["SKU", "EAN", "Descripción", "MP", "Unds PALLET", "CARGA TITAN"],
+      ...filtrados.map((p) => [p.sku, p.ean, p.descripcion, p.mp, p.undsPallet, p.cargaTitan]),
     ]);
   }
 
   function descargarPlantilla() {
     descargarExcel("Plantilla_Catalogo_Productos.xlsx", "Catálogo", [
-      ["SKU", "Descripción", "MP", "Unds PALLET", "CARGA TITAN"],
-      ["100245", "PARACETAMOL 500MG X 100 TAB (ejemplo)", "12", "1440", "A"],
+      ["SKU", "EAN", "Descripción", "MP", "Unds PALLET", "CARGA TITAN"],
+      ["100245", "7750182000123", "PARACETAMOL 500MG X 100 TAB (ejemplo)", "12", "1440", "A"],
     ]);
   }
 
@@ -296,7 +297,7 @@ export function CatalogoView() {
               type="search"
               value={busqueda}
               onChange={(event) => setBusqueda(event.target.value)}
-              placeholder="Buscar por SKU, descripción, MP, pallet o carga Titan…"
+              placeholder="Buscar por SKU, EAN, descripción, MP, pallet o carga Titan…"
               aria-label="Buscar en el catálogo"
               className={`${CAMPO} pl-9`}
             />
@@ -336,12 +337,16 @@ export function CatalogoView() {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
+            <div className="max-h-[68vh] overflow-auto">
+              <table className="w-full min-w-[880px] text-left text-sm">
                 <caption className="sr-only">Catálogo de productos</caption>
-                <thead>
+                <thead
+                  className="sticky top-0 z-10 shadow-[0_1px_0_var(--fp-line)]"
+                  style={{ background: "var(--fp-head-bg)" }}
+                >
                   <tr className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-fp-faint">
                     <th scope="col" className="px-4 py-3">SKU</th>
+                    <th scope="col" className="px-4 py-3">EAN</th>
                     <th scope="col" className="px-4 py-3">Descripción</th>
                     <th scope="col" className="px-4 py-3 text-right">MP</th>
                     <th scope="col" className="px-4 py-3 text-right">Unds pallet</th>
@@ -355,6 +360,15 @@ export function CatalogoView() {
                         valor={filtros.sku}
                         onCambio={(v) => cambiarFiltro("sku", v)}
                         placeholder="SKU…"
+                        mono
+                      />
+                    </th>
+                    <th scope="col" className="px-3 pb-3 font-normal">
+                      <FiltroTexto
+                        etiqueta="Filtrar por EAN"
+                        valor={filtros.ean}
+                        onCambio={(v) => cambiarFiltro("ean", v)}
+                        placeholder="EAN…"
                         mono
                       />
                     </th>
@@ -396,6 +410,7 @@ export function CatalogoView() {
                   {visibles.map((p) => (
                     <tr key={p.sku} className="transition-colors hover:bg-fp-surface">
                       <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[13px] font-semibold text-fp-ink">{p.sku}</td>
+                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[13px] text-fp-dim">{p.ean || "—"}</td>
                       <td className="px-4 py-2.5 text-fp-ink">{p.descripcion}</td>
                       <td className="px-4 py-2.5 text-right tabular-nums text-fp-dim">{p.mp || "—"}</td>
                       <td className="px-4 py-2.5 text-right tabular-nums text-fp-dim">{p.undsPallet || "—"}</td>
@@ -404,7 +419,7 @@ export function CatalogoView() {
                   ))}
                   {visibles.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-10 text-center text-sm text-fp-dim">
+                      <td colSpan={6} className="px-4 py-10 text-center text-sm text-fp-dim">
                         Ningún producto coincide con los filtros.{" "}
                         <button
                           type="button"
