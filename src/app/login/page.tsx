@@ -71,76 +71,71 @@ export default async function LoginPage({
   if (diseno === "columna") return <LoginVidrio />;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f6f4f5]">
-      {/* Franja de marca: la misma de toda la app y de los reportes */}
-      <header className="barra-fp flex h-[60px] shrink-0 items-center gap-5 px-5 text-white sm:px-8">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-fp-blanco.svg" alt="Farmacias Peruanas" className="h-[34px] w-auto" />
-        <p className="text-[17px] font-extrabold tracking-[-0.02em] sm:text-[19px]">SIRA · Punta Negra</p>
-      </header>
+    <div className="grid min-h-screen bg-white lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      {/* Mitad de marca: el mismo degradado guinda → rojo de la cabecera */}
+      <section className="barra-fp relative flex flex-col justify-between gap-6 overflow-hidden px-6 py-6 text-white lg:gap-10 sm:px-10 lg:px-14 lg:py-12">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-white/[0.06]" />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-black/[0.12]" />
 
-      <main className="mx-auto grid w-full max-w-[1180px] flex-1 items-center gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
-        {/* Foto del centro de distribución con el eslogan */}
-        <section className="order-2 flex flex-col gap-5 lg:order-1">
-          <div className="relative overflow-hidden rounded-[14px] border border-[#e8e3e6] bg-[#e8e3e6] shadow-[0_4px_14px_rgba(42,10,16,0.04)]">
+        <div className="relative flex items-center gap-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-fp-blanco.svg" alt="Farmacias Peruanas" className="h-10 w-auto sm:h-12" />
+          <span className="h-8 w-px bg-white/30" aria-hidden="true" />
+          <span className="text-[17px] font-extrabold tracking-[-0.02em]">SIRA · Punta Negra</span>
+        </div>
+
+        <div className="relative max-w-xl">
+          <h2 className="text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
+            Cada entrega,
+            <br />
+            bajo control.
+          </h2>
+          <p className="mt-4 hidden max-w-md text-[15px] leading-relaxed text-white/80 sm:block">
+            Sistema Integral de Recepción y Abastecimiento del centro de distribución.
+          </p>
+        </div>
+
+        <ul className="relative hidden gap-3 lg:grid xl:grid-cols-3">
+          {FUNCIONES.map((f) => {
+            const Icono = f.icono;
+            return (
+              <li key={f.titulo} className="flex gap-3 rounded-[14px] bg-white/[0.08] p-4 ring-1 ring-inset ring-white/15">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
+                  <Icono className="size-6" />
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-[15px] font-extrabold">{f.titulo}</span>
+                  <span className="mt-0.5 text-[12.5px] leading-snug text-white/75">{f.texto}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* Mitad del formulario */}
+      <section className="flex flex-col bg-[#f6f4f5]">
+        <div className="flex flex-1 items-center justify-center px-6 py-10 sm:px-10">
+          <div className="w-full max-w-[380px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/sira-fondo-cd.jpg"
-              alt=""
-              className="h-[220px] w-full object-cover object-[18%_50%] sm:h-[300px] lg:h-[360px]"
+              src="/brand/sira-logo-transparente.png"
+              alt="SIRA · Sistema Integral de Recepción y Abastecimiento"
+              className="w-full max-w-[240px]"
             />
-            <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,rgba(31,28,32,0.7)_0%,rgba(31,28,32,0)_55%)]" />
-            <h2 className="absolute bottom-5 left-6 text-[clamp(1.6rem,2.6vw,2.6rem)] font-extrabold leading-[1.1] tracking-tight text-white">
-              Cada entrega, <span className="text-[#ffd0d6]">bajo control.</span>
-            </h2>
+            <h1 className="mt-6 text-[24px] font-extrabold tracking-[-0.02em] text-[#1f1c20]">
+              Accede con tu usuario
+            </h1>
+            <p className="mt-1 text-sm text-[#5d5961]">Ingresa con tu usuario y contraseña.</p>
+            <div className="mt-6">
+              <LoginForm claro />
+            </div>
           </div>
-
-          <ul className="grid grid-cols-1 gap-3 xl:grid-cols-3">
-            {FUNCIONES.map((f) => {
-              const Icono = f.icono;
-              return (
-                <li
-                  key={f.titulo}
-                  className="relative flex min-w-0 gap-3 overflow-hidden rounded-[14px] border border-[#e8e3e6] bg-white p-4 shadow-[0_4px_14px_rgba(42,10,16,0.04)]"
-                >
-                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-[#ca1026]" />
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#ca1026]/10 text-[#ca1026]">
-                    <Icono className="size-6" />
-                  </span>
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-[15px] font-extrabold text-[#1f1c20]">{f.titulo}</span>
-                    <span className="mt-0.5 text-[12.5px] leading-snug text-[#5d5961]">{f.texto}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        {/* Panel de acceso */}
-        <section className="relative order-1 mx-auto w-full max-w-[400px] overflow-hidden rounded-[14px] border border-[#e8e3e6] bg-white p-6 shadow-[0_4px_14px_rgba(42,10,16,0.06)] sm:p-8 lg:order-2">
-          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-[#ca1026]" />
-
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/brand/sira-logo-transparente.png"
-            alt="SIRA · Sistema Integral de Recepción y Abastecimiento"
-            className="mx-auto w-full max-w-[260px]"
-          />
-
-          <h1 className="mt-5 text-[22px] font-extrabold tracking-tight text-[#1f1c20]">
-            Accede con tu usuario
-          </h1>
-
-          <div className="mt-4">
-            <LoginForm claro />
-          </div>
-        </section>
-      </main>
-
-      <footer className="barra-fp px-5 py-3 text-center text-xs font-semibold text-white/90 sm:px-8">
-        © {new Date().getFullYear()} Farmacias Peruanas · Plataforma de recepción · Punta Negra
-      </footer>
+        </div>
+        <footer className="px-6 py-4 text-center text-xs text-[#8b868e] sm:px-10">
+          © {new Date().getFullYear()} Farmacias Peruanas · Plataforma de recepción · Punta Negra
+        </footer>
+      </section>
     </div>
   );
 }

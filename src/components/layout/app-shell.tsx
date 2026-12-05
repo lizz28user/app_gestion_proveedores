@@ -146,7 +146,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Sidebar de escritorio */}
       <aside
         id="app-sidebar"
-        className={`menu-fp sticky top-[60px] hidden h-[calc(100vh-60px)] shrink-0 border-r border-fp-line transition-[width] duration-200 ease-out lg:block ${
+        className={`menu-fp sticky top-[60px] hidden h-[calc(100vh-60px)] shrink-0 transition-[width] duration-200 ease-out lg:block ${
           collapsed ? "w-20" : "w-[272px]"
         }`}
       >
@@ -175,7 +175,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           role="dialog"
           aria-modal="true"
           aria-label="Menú de navegación"
-          className={`absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-fp-line bg-[var(--drawer)] shadow-2xl backdrop-blur-xl transition-transform duration-200 ease-out ${
+          className={`menu-fp absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-2xl backdrop-blur-xl transition-transform duration-200 ease-out ${
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >

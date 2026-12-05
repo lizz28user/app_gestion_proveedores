@@ -1051,8 +1051,37 @@ html.theme-gris main span[aria-hidden="true"][class*="rotate-45"] {
   background-color: rgba(255, 255, 255, 0.18);
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
 }
-.menu-fp {
-  background: var(--glass-bar);
+/* Menú lateral en los tonos guinda de la franja (en todos los temas):
+   se redefinen los colores de texto y superficie solo dentro del menú. */
+html.fp .menu-fp {
+  background: linear-gradient(180deg, #4a0410 0%, #3a030d 100%);
+  color: #fff;
+  --foreground: 0 0% 100%;
+  --muted: 0 0% 100% / 0.12;
+  --muted-foreground: 350 40% 86%;
+  --border: 0 0% 100% / 0.12;
+  --ring: 0 0% 100%;
+  --fp-ink-rgb: 255 255 255;
+  --fp-dim-rgb: 245 214 219;
+  --fp-faint-rgb: 214 160 170;
+  --fp-surface: rgba(255, 255, 255, 0.08);
+  --fp-surface-hover: rgba(255, 255, 255, 0.12);
+  --fp-icon-tile: rgba(255, 255, 255, 0.1);
+  --fp-line: rgba(255, 255, 255, 0.12);
+  --fp-line-strong: rgba(255, 255, 255, 0.22);
+  --glass-highlight: transparent;
+}
+html.fp .menu-fp nav a[aria-current="page"] {
+  box-shadow: inset 3px 0 0 #fff;
+}
+html.fp .menu-fp nav a[aria-current="page"] svg {
+  filter: none;
+}
+html.fp #app-sidebar.menu-fp {
+  border-right-color: transparent;
+}
+html.fp #app-sidebar.menu-fp::after {
+  display: none;
 }
 
 /* Blanco: fondo liso, sin luces ni animaciones decorativas */

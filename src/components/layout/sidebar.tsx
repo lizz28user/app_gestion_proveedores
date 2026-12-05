@@ -183,7 +183,7 @@ export function SidebarContent({
           <span className="flex min-w-0 flex-col gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/logo-fp-color.svg"
+              src="/brand/logo-fp-blanco.svg"
               alt="Farmacias Peruanas"
               className="h-9 w-auto self-start"
             />
@@ -191,7 +191,7 @@ export function SidebarContent({
               <span className="text-[13px] font-bold tracking-tight text-fp-ink">
                 SIRA
               </span>
-              <span className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#F02615]">
+              <span className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.22em] text-white/75">
                 Punta Negra
               </span>
             </span>
@@ -311,7 +311,7 @@ export function SidebarContent({
           <div className="flex flex-col items-center gap-2">
             <span
               title={`${nombreCompleto} · ${rolVisible}`}
-              className="flex size-9 items-center justify-center rounded-full bg-[#F02615] text-xs font-bold text-white shadow-[0_6px_18px_-6px_rgba(240,38,21,0.9)]"
+              className="flex size-9 items-center justify-center rounded-full bg-white text-xs font-extrabold text-[#97091b]"
             >
               {iniciales}
             </span>
@@ -327,7 +327,7 @@ export function SidebarContent({
           </div>
         ) : (
           <div className="flex items-center gap-3 rounded-xl border border-fp-line bg-fp-surface px-2.5 py-2">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#F02615] text-xs font-bold text-white shadow-[0_6px_18px_-6px_rgba(240,38,21,0.9)]">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-xs font-extrabold text-[#97091b]">
               {iniciales}
             </span>
             <div className="min-w-0 flex-1">
@@ -377,7 +377,7 @@ function SidebarLink({
         collapsed ? "justify-center px-1.5" : "gap-3 px-2"
       } ${
         active
-          ? "border-transparent bg-[#ca1026]/10 font-bold text-fp-ink shadow-[inset_3px_0_0_#ca1026]"
+          ? "border-transparent bg-[#ca1026] font-bold text-white"
           : "border-transparent text-fp-dim hover:bg-fp-surface-hover hover:text-fp-ink"
       }`}
     >
@@ -385,9 +385,9 @@ function SidebarLink({
         aria-hidden="true"
         className="flex size-8 shrink-0 items-center justify-center rounded-full border transition-transform group-hover:scale-105"
         style={{
-          color: item.color,
-          background: "var(--fp-icon-tile)",
-          borderColor: `${item.color}40`,
+          color: active ? "#ffffff" : "rgba(255,255,255,0.88)",
+          background: active ? "rgba(255,255,255,0.16)" : "var(--fp-icon-tile)",
+          borderColor: "rgba(255,255,255,0.16)",
           
         }}
       >
