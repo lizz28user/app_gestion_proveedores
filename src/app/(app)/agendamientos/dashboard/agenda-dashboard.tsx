@@ -183,6 +183,136 @@ function DonaAtencion({ atendidos, pendientes }: { atendidos: number; pendientes
   );
 }
 
+/** "10:00" / "10:00:00" → minutos desde medianoche, para ordenar (sin hora al final). */
+function minutosHora(hora: string | null | undefined): number {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(hora ?? "").trim());
+  return m ? Number(m[1]) * 60 + Number(m[2]) : Number.POSITIVE_INFINITY;
+}
+
+const VISIBLES_AGENDADOS = 10;
+
+/** Lista de los proveedores de la Agenda que sí tienen cita en el Reporte IKF. */
+function ProveedoresAgendados({ proveedores }: { proveedores: ProveedorCruce[] }) {
+  // Oculto por defecto: se abre con un botón solo cuando se necesita.
+  const [abierto, setAbierto] = useState(false);
+  const [busqueda, setBusqueda] = useState("");
+  const [verTodos, setVerTodos] = useState(false);
+
+  const agendados = useMemo(
+    () =>
+      proveedores
+        .filter((p) => p.estado !== "pendiente")
+        .sort(
+          (a, b) =>
+            minutosHora(a.horaInicio) - minutosHora(b.horaInicio) ||
+            a.proveedorOriginal.localeCompare(b.proveedorOriginal),
+        ),
+    [proveedores],
+  );
+
+  const termino = normalizarBusqueda(busqueda);
+  const filtrados = termino
+    ? agendados.filter(
+        (p) =>
+          normalizarBusqueda(p.proveedorOriginal).includes(termino) ||
+          (p.ruc ?? "").toLowerCase().includes(termino.replace(/\s+/g, "")),
+      )
+    : agendados;
+  const visibles = verTodos || termino ? filtrados : filtrados.slice(0, VISIBLES_AGENDADOS);
+
+  const boton = (
+    <button
+      type="button"
+      onClick={() => setAbierto((v) => !v)}
+      aria-expanded={abierto}
+      aria-controls="panel-agendados"
+      className={BOTON_SECUNDARIO}
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`size-4 transition-transform ${abierto ? "rotate-180" : ""}`} aria-hidden="true">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+      {abierto ? "Ocultar proveedores agendados" : `Ver proveedores agendados (${entero.format(agendados.length)})`}
+    </button>
+  );
+
+  if (!abierto) return <div className="flex">{boton}</div>;
+
+  return (
+    <Panel
+      id="panel-agendados"
+      titulo={`Proveedores agendados (${entero.format(agendados.length)})`}
+      acciones={boton}
+    >
+      {agendados.length === 0 ? (
+        <Vacio titulo="Sin proveedores agendados">
+          Ningún proveedor de la Agenda tiene cita en el Reporte IKF. Revisa que ambos archivos sean del mismo día.
+        </Vacio>
+      ) : (
+        <>
+          <label htmlFor="buscar-agendado" className="sr-only">
+            Buscar proveedor agendado por nombre o RUC
+          </label>
+          <input
+            id="buscar-agendado"
+            type="search"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder="Buscar por nombre o RUC"
+            className={`${CAMPO} sm:max-w-sm`}
+          />
+          <div className={`mt-3 overflow-x-auto ${verTodos || termino ? "max-h-[480px] overflow-y-auto" : ""}`}>
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead className="sticky top-0 bg-fp-surface text-[11px] font-bold uppercase tracking-[0.12em] text-fp-faint">
+                <tr>
+                  <th scope="col" className="px-2 py-2">Hora</th>
+                  <th scope="col" className="px-2 py-2">Proveedor</th>
+                  <th scope="col" className="px-2 py-2">RUC</th>
+                  <th scope="col" className="px-2 py-2 text-right">Citas</th>
+                  <th scope="col" className="px-2 py-2 text-right">Unid. estimadas</th>
+                  <th scope="col" className="px-2 py-2 text-right">LPN</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--fp-line)] text-fp-ink">
+                {visibles.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-6 text-center text-fp-dim">
+                      Sin coincidencias.
+                    </td>
+                  </tr>
+                ) : (
+                  visibles.map((p, i) => (
+                    <tr key={`${p.proveedorNormalizado}-${p.cdDestino}-${i}`} title={p.observaciones.join("\n") || undefined}>
+                      <td className="whitespace-nowrap px-2 py-2.5 tabular-nums">{p.horaInicio ?? "—"}</td>
+                      <td className="max-w-[280px] truncate px-2 py-2.5 font-medium" title={p.proveedorOriginal}>
+                        {p.proveedorOriginal}
+                      </td>
+                      <td className="whitespace-nowrap px-2 py-2.5 font-mono text-xs tabular-nums text-fp-dim">
+                        {p.ruc ?? "Sin RUC"}
+                      </td>
+                      <td className="px-2 py-2.5 text-right tabular-nums" title={p.citaMatch ? `Cita ${p.citaMatch}` : undefined}>
+                        {entero.format(p.numCitasDistintas)}
+                      </td>
+                      <td className="px-2 py-2.5 text-right tabular-nums">{entero.format(p.totalUnidadesEstimadas)}</td>
+                      <td className="px-2 py-2.5 text-right font-semibold tabular-nums">
+                        {p.lpns == null ? "—" : entero.format(Math.round(p.lpns))}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+          {agendados.length > VISIBLES_AGENDADOS && !termino ? (
+            <div className="mt-auto border-t border-fp-line pt-3">
+              <VerTodos abierto={verTodos} onClick={() => setVerTodos((v) => !v)} textoCerrado="Ver todos los agendados" />
+            </div>
+          ) : null}
+        </>
+      )}
+    </Panel>
+  );
+}
+
 function HistorialModal({
   dashboards,
   onCerrar,
@@ -422,7 +552,8 @@ export function AgendaDashboard({ pie }: { pie?: React.ReactNode }) {
   const pendientesFiltrados = termino
     ? pendientes.filter(
         (p: ProveedorCruce) =>
-          normalizarBusqueda(p.proveedorOriginal).includes(termino) || (p.ruc ?? "").includes(termino),
+          normalizarBusqueda(p.proveedorOriginal).includes(termino) ||
+          (p.ruc ?? "").toLowerCase().includes(termino.replace(/\s+/g, "")),
       )
     : pendientes;
   const pendientesVisibles = verTodosPendientes || termino ? pendientesFiltrados : pendientesFiltrados.slice(0, 7);
@@ -599,9 +730,9 @@ export function AgendaDashboard({ pie }: { pie?: React.ReactNode }) {
                   {pendientesVisibles.length === 0 ? (
                     <li className="py-6 text-center text-sm text-fp-dim">Sin coincidencias.</li>
                   ) : (
-                    pendientesVisibles.map((fila: ProveedorCruce) => (
+                    pendientesVisibles.map((fila: ProveedorCruce, i: number) => (
                       <li
-                        key={fila.proveedorNormalizado}
+                        key={`${fila.proveedorNormalizado}-${fila.cdDestino}-${i}`}
                         className="flex items-center justify-between gap-3 px-1 py-2.5 text-sm text-fp-ink"
                         title={[fila.proveedorOriginal, ...fila.observaciones].join("\n")}
                       >
@@ -628,6 +759,8 @@ export function AgendaDashboard({ pie }: { pie?: React.ReactNode }) {
             )}
           </Panel>
         </div>
+
+        <ProveedoresAgendados proveedores={resultadoVisible.proveedoresAgenda} />
 
         {pie}
       </Pagina>

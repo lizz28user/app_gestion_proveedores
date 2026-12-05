@@ -91,8 +91,11 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
           // archivo cargado en este navegador; si no hay, la incluida en la app.
           maestro
             ? leerExcelArchivo(maestro, { palabraClaveEncabezados: "PROVEEDOR" })
-            : Promise.resolve(maestroGuardado() ?? MAESTRO_INTEGRADO),
+            : Promise.resolve(maestroGuardado() ?? []),
         ]);
+        // El integrado siempre va detrás como respaldo: si el archivo cargado no trae
+        // a un proveedor (o su RUC viene en otra columna), igual se resuelve su RUC.
+        const maestroCruce = [...filasMaestro, ...MAESTRO_INTEGRADO];
 
         if (filasAgenda.length === 0) {
           setEstadoAgenda("error");
@@ -105,7 +108,7 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
           throw new Error("El Reporte de Citas no tiene filas. Revisa que sea el archivo IKF (hoja REPORTE_CITAS).");
         }
 
-        const res = ejecutarCruce(filasAgenda, filasReporte, filasMaestro);
+        const res = ejecutarCruce(filasAgenda, filasReporte, maestroCruce);
 
         // Fecha de las citas según el IKF (la más repetida), para avisar si no coincide con la agenda.
         const conteo = new Map<string, number>();

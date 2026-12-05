@@ -80,6 +80,27 @@ export function normalizarNumeroCita(cita: string | number | null | undefined): 
 }
 
 /**
+ * Normaliza un RUC para usarlo como clave de cruce:
+ * - Números de Excel ("20100204330", 20100204330, 20100204330.0) → "20100204330"
+ * - Quita espacios (incluido el no separable), apóstrofes, guiones y puntos
+ * - Mayúsculas (hay RUC extranjeros alfanuméricos, p. ej. "A63497473")
+ * Devuelve null si queda vacío o no tiene ningún dígito.
+ */
+export function normalizarRuc(valor: unknown): string | null {
+  if (valor === null || valor === undefined) return null;
+  let s: string;
+  if (typeof valor === "number") {
+    if (!Number.isFinite(valor)) return null;
+    // Evita notación científica (2.0100204330e10) y decimales espurios.
+    s = Math.round(valor).toLocaleString("en-US", { useGrouping: false });
+  } else {
+    s = String(valor).replace(/\.0+$/, "");
+  }
+  s = s.toUpperCase().replace(/[^0-9A-Z]/g, "");
+  return s && /\d/.test(s) ? s : null;
+}
+
+/**
  * Parsea un valor numérico desde texto. Devuelve 0 si no es parseable.
  */
 export function parseNumeroSeguro(valor: unknown): number {
@@ -113,11 +134,31 @@ export function normalizarClaveColumna(clave: string): string {
  * Lee el primer campo disponible de una fila probando varios alias de columna.
  */
 function obtenerCampo(fila: FilaExcel, ...alias: string[]): unknown {
+  // Si la columna existe pero la celda está vacía, se prueba el siguiente alias.
   for (const nombre of alias) {
     const clave = normalizarClaveColumna(nombre);
-    if (clave in fila) return fila[clave];
+    const valor = fila[clave];
+    if (valor !== undefined && valor !== null && String(valor).trim() !== "") {
+      return valor;
+    }
   }
   return undefined;
+}
+
+/**
+ * Busca el RUC en cualquier columna cuyo encabezado contenga "RUC"
+ * ("N° RUC", "NRO RUC", "RUC PROVEEDOR"…), después de los alias exactos.
+ */
+function obtenerRuc(fila: FilaExcel, ...alias: string[]): string | null {
+  const exacto = normalizarRuc(obtenerCampo(fila, ...alias));
+  if (exacto) return exacto;
+  for (const [clave, valor] of Object.entries(fila)) {
+    if (/(^|[^A-Z])RUC([^A-Z]|$)/.test(clave)) {
+      const ruc = normalizarRuc(valor);
+      if (ruc) return ruc;
+    }
+  }
+  return null;
 }
 
 /**
@@ -332,18 +373,21 @@ export function ejecutarCruce(
   // ------------------------------------------------------------------
   // 1. Normalizar Agenda (base del cruce)
   // ------------------------------------------------------------------
-  const agendaNormalizada: FilaAgenda[] = filasAgenda.map((f, i) => {
+  const agendaNormalizada: FilaAgenda[] = filasAgenda.flatMap((f, i) => {
     const proveedorOrig = String(
       obtenerCampo(
         f,
         colA.proveedor ?? "DESPROVEEDOR",
-        "PROVEEDOR"
+        "PROVEEDOR",
+        "DES PROVEEDOR",
+        "NOMBRE PROVEEDOR"
       ) ?? ""
     ).trim();
-    const rucOrig = obtenerCampo(f, colA.ruc ?? "RUC");
-    const rucStr = rucOrig == null ? null : String(rucOrig).trim();
+    // Filas vacías o de totales ("Total general") no son proveedores agendados.
+    if (!proveedorOrig || /^TOTAL\b/i.test(proveedorOrig)) return [];
+    const rucStr = obtenerRuc(f, colA.ruc ?? "RUC", "RUC PROVEEDOR");
 
-    return {
+    return [{
       cdDestino: String(
         obtenerCampo(f, colA.cdDestino ?? "CD DESTINO", "CD") ?? ""
       ).trim(),
@@ -358,7 +402,7 @@ export function ejecutarCruce(
       ),
       fr: parseNumeroSeguro(obtenerCampo(f, colA.fr ?? "FR")) || null,
       filaOrigen: i,
-    };
+    }];
   });
 
   // Filtrar por CD si se especifica
@@ -378,13 +422,12 @@ export function ejecutarCruce(
         "PROVEEDOR"
       ) ?? ""
     ).trim();
-    const rucOrig = obtenerCampo(
+    const rucStr = obtenerRuc(
       f,
       colR.ruc ?? "RUC Proveedor",
       "RUC PROVEEDOR",
       "RUC"
     );
-    const rucStr = rucOrig == null ? null : String(rucOrig).trim();
     const numeroCita = obtenerCampo(
       f,
       colR.numeroCita ?? "Número de Cita",
@@ -521,18 +564,39 @@ export function ejecutarCruce(
       obtenerCampo(
         f,
         colM.proveedor ?? "PROVEEDOR",
-        "Nombre Proveedor"
+        "Nombre Proveedor",
+        "RAZON SOCIAL",
+        "NOMBRE"
       ) ?? ""
     ).trim();
-    const rucOrig = String(
-      obtenerCampo(f, colM.ruc ?? "RUC", "RUC Proveedor") ?? ""
-    ).trim();
+    const rucOrig = obtenerRuc(f, colM.ruc ?? "RUC", "RUC Proveedor");
     if (!nombreOrig || !rucOrig) continue;
     const norm = normalizarNombre(nombreOrig);
-    if (!maestroPorNombre.has(norm)) maestroPorNombre.set(norm, []);
-    maestroPorNombre.get(norm)!.push(rucOrig);
-    maestroPorRuc.set(rucOrig, nombreOrig);
+    if (!norm) continue;
+    const rucs = maestroPorNombre.get(norm) ?? [];
+    // El mismo RUC repetido (p. ej. maestro guardado + integrado) no es ambigüedad.
+    if (!rucs.includes(rucOrig)) rucs.push(rucOrig);
+    maestroPorNombre.set(norm, rucs);
+    if (!maestroPorRuc.has(rucOrig)) maestroPorRuc.set(rucOrig, nombreOrig);
   }
+
+  /**
+   * Respaldo cuando el nombre no coincide exacto: la Agenda a veces trae el
+   * nombre recortado ("CONSORCIO INDUSTRIAL DE AREQUIPA S.") o con otro sufijo.
+   * Solo se acepta si un único RUC del Maestro calza por prefijo.
+   */
+  const rucPorPrefijo = (norm: string): string | null => {
+    if (norm.length < 8) return null;
+    const candidatos = new Set<string>();
+    for (const [nombre, rucs] of maestroPorNombre) {
+      if (nombre.length < 8) continue;
+      if (nombre.startsWith(norm) || norm.startsWith(nombre)) {
+        for (const r of rucs) candidatos.add(r);
+        if (candidatos.size > 1) return null;
+      }
+    }
+    return candidatos.size === 1 ? [...candidatos][0] : null;
+  };
 
   // ------------------------------------------------------------------
   // 4. Cruzar cada proveedor de la Agenda
@@ -563,6 +627,11 @@ export function ejecutarCruce(
         obs.push(
           `Múltiples RUC en el Maestro para este nombre (${rucsMaestro.length}): requiere revisión`
         );
+      } else {
+        rucResuelto = rucPorPrefijo(a.proveedorNormalizado);
+        if (rucResuelto) {
+          obs.push("RUC resuelto por nombre parecido en el Maestro de Proveedores");
+        }
       }
     }
 
