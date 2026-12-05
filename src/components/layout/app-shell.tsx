@@ -133,12 +133,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [mobileOpen, closeMobile]);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen flex-col">
+      {/* Franja de marca a todo lo ancho, encima del menú y del contenido */}
+      <Header
+        onOpenMobileSidebar={openMobile}
+        onToggleCollapse={toggleCollapse}
+        collapsed={collapsed}
+        mobileOpen={mobileOpen}
+      />
+
+      <div className="flex min-w-0 flex-1">
       {/* Sidebar de escritorio */}
       <aside
         id="app-sidebar"
-        className={`glass-bar sticky top-0 hidden h-screen shrink-0 border-r border-fp-line transition-[width] duration-200 ease-out lg:block ${
-          collapsed ? "w-20" : "w-[264px]"
+        className={`menu-fp sticky top-[60px] hidden h-[calc(100vh-60px)] shrink-0 border-r border-fp-line transition-[width] duration-200 ease-out lg:block ${
+          collapsed ? "w-20" : "w-[272px]"
         }`}
       >
         <SidebarContent collapsed={collapsed} />
@@ -172,6 +181,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <SidebarContent
             collapsed={false}
+            movil
             onClose={closeMobile}
             onNavigate={closeMobile}
           />
@@ -179,13 +189,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header
-          onOpenMobileSidebar={openMobile}
-          onToggleCollapse={toggleCollapse}
-          collapsed={collapsed}
-          mobileOpen={mobileOpen}
-        />
-
         <main
           id="main-content"
           className="flex-1 px-4 py-6 sm:px-6 lg:px-8"
@@ -195,6 +198,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
 
         <Footer />
+      </div>
       </div>
     </div>
   );

@@ -274,8 +274,8 @@ export default function UsuariosPage() {
       <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5">
         <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="eyebrow">Administración</p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-fp-ink sm:text-[28px] sm:leading-tight">
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fp-faint">Administración</p>
+            <h1 className="mt-0.5 text-xl font-extrabold tracking-[-0.02em] text-fp-ink sm:text-[22px] sm:leading-tight">
               Gestión de usuarios
             </h1>
             <p className="sr-only">

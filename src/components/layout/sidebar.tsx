@@ -8,6 +8,8 @@ import { useSession } from "@/lib/use-session";
 
 type SidebarContentProps = {
   collapsed: boolean;
+  /** En el menú móvil se muestra el logo arriba (en escritorio ya está en la franja roja). */
+  movil?: boolean;
   onNavigate?: () => void;
   onClose?: () => void;
 };
@@ -122,6 +124,7 @@ const SECTIONS: NavSection[] = [
 
 export function SidebarContent({
   collapsed,
+  movil = false,
   onNavigate,
   onClose,
 }: SidebarContentProps) {
@@ -163,6 +166,7 @@ export function SidebarContent({
 
   return (
     <div className="flex h-full flex-col">
+      {movil ? (
       <div
         className={`flex shrink-0 items-center border-b border-fp-line ${
           collapsed ? "h-16 justify-center px-2" : "gap-3 px-5 py-5"
@@ -205,6 +209,7 @@ export function SidebarContent({
           </button>
         )}
       </div>
+      ) : null}
 
       <nav
         aria-label="Navegación principal"
@@ -262,7 +267,7 @@ export function SidebarContent({
                       onClick={() => toggleSection(section.id)}
                       aria-expanded={isOpen}
                       aria-controls={`${sectionIdPrefix}-${section.id}`}
-                      className={`flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[10px] font-bold uppercase tracking-[0.2em] transition-colors hover:bg-fp-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      className={`flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[10px] font-bold uppercase tracking-[0.1em] transition-colors hover:bg-fp-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         sectionHasActive ? "text-fp-dim" : "text-fp-faint"
                       }`}
                     >
@@ -372,7 +377,7 @@ function SidebarLink({
         collapsed ? "justify-center px-1.5" : "gap-3 px-2"
       } ${
         active
-          ? "border-[#F02615]/70 bg-[#F02615]/15 font-semibold text-fp-ink shadow-[0_8px_22px_-14px_rgba(240,38,21,0.9)]"
+          ? "border-transparent bg-[#ca1026]/10 font-bold text-fp-ink shadow-[inset_3px_0_0_#ca1026]"
           : "border-transparent text-fp-dim hover:bg-fp-surface-hover hover:text-fp-ink"
       }`}
     >
@@ -382,8 +387,8 @@ function SidebarLink({
         style={{
           color: item.color,
           background: "var(--fp-icon-tile)",
-          borderColor: `${item.color}59`,
-          boxShadow: `inset 0 1px 0 rgba(255,255,255,0.06), 0 0 0 1px ${item.color}1a, 0 4px 10px -5px ${item.color}b3`,
+          borderColor: `${item.color}40`,
+          
         }}
       >
         <Icon className="size-[17px]" />

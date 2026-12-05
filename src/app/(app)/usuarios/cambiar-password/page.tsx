@@ -62,7 +62,7 @@ export default function CambiarPasswordPage() {
       <div className="w-full max-w-md">
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-8">
           <div className="mx-auto max-w-sm">
-            <h1 className="mb-4 text-2xl font-extrabold tracking-tight text-fp-ink sm:text-[28px] sm:leading-tight">
+            <h1 className="mb-4 text-xl font-extrabold tracking-[-0.02em] text-fp-ink sm:text-[22px] sm:leading-tight">
               Cambiar contraseña
             </h1>
             <p className="mb-6 text-sm text-fp-dim">

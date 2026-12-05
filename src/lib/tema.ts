@@ -1,6 +1,9 @@
-export type TemaFp = "negro" | "gris";
+export type TemaFp = "blanco" | "gris" | "negro";
 
-export const TEMA_STORAGE_KEY = "fp-tema";
+export const TEMA_POR_DEFECTO: TemaFp = "blanco";
+
+/** Clave nueva: con el rediseño claro todos empiezan en Blanco y luego se guarda su elección. */
+export const TEMA_STORAGE_KEY = "fp-tema-v2";
 
 /**
  * Script que aplica el tema guardado antes de pintar la página (evita parpadeo).
@@ -9,7 +12,7 @@ export const TEMA_STORAGE_KEY = "fp-tema";
 export const temaInitScript = `(function () {
   try {
     var t = localStorage.getItem("${TEMA_STORAGE_KEY}");
-    if (t !== "negro" && t !== "gris") t = "negro";
+    if (t !== "blanco" && t !== "negro" && t !== "gris") t = "${TEMA_POR_DEFECTO}";
     var c = document.documentElement.classList;
     c.remove("theme-negro", "theme-gris", "theme-blanco", "dark");
     c.add("fp", "theme-" + t);

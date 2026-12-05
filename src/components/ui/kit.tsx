@@ -19,21 +19,21 @@ import type { ReactNode } from "react";
 // ---------------------------------------------------------------------------
 
 export const CAMPO =
-  "h-10 w-full rounded-xl border border-fp-line-strong bg-fp-surface px-3 text-sm text-fp-ink placeholder:text-fp-faint transition-colors focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/15 disabled:opacity-60 aria-invalid:border-[#F02615]";
+  "h-10 w-full rounded-xl border border-fp-line-strong bg-fp-surface px-3 text-sm text-fp-ink placeholder:text-fp-faint transition-colors focus-visible:border-[#ca1026] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ca1026]/15 disabled:opacity-60 aria-invalid:border-[#F02615]";
 
 export const AREA_TEXTO =
-  "w-full rounded-xl border border-fp-line-strong bg-fp-surface px-3 py-2.5 text-sm text-fp-ink placeholder:text-fp-faint transition-colors focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/15 disabled:opacity-60";
+  "w-full rounded-xl border border-fp-line-strong bg-fp-surface px-3 py-2.5 text-sm text-fp-ink placeholder:text-fp-faint transition-colors focus-visible:border-[#ca1026] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ca1026]/15 disabled:opacity-60";
 
 export const ETIQUETA = "flex items-center gap-1.5 text-sm font-semibold text-fp-ink";
 
 const BOTON_BASE =
   "inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm transition focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50";
 
-export const BOTON_PRIMARIO = `${BOTON_BASE} bg-[#F02615] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_-12px_rgba(240,38,21,0.95)] hover:brightness-110 focus-visible:ring-4 focus-visible:ring-[#F02615]/30`;
+export const BOTON_PRIMARIO = `${BOTON_BASE} bg-[#ca1026] font-bold text-white hover:bg-[#97091b] focus-visible:ring-4 focus-visible:ring-[#ca1026]/30`;
 
 export const BOTON_SECUNDARIO = `${BOTON_BASE} border border-fp-line-strong bg-fp-surface font-semibold text-fp-ink hover:bg-fp-surface-hover focus-visible:ring-2 focus-visible:ring-ring`;
 
-export const BOTON_PELIGRO = `${BOTON_BASE} border border-[#F02615]/40 bg-[#F02615]/10 font-semibold text-[#F02615] hover:bg-[#F02615]/20 focus-visible:ring-2 focus-visible:ring-[#F02615]/40`;
+export const BOTON_PELIGRO = `${BOTON_BASE} border border-[#ca1026]/35 bg-[#ca1026]/[0.06] font-semibold text-[#b3122a] hover:bg-[#ca1026]/[0.12] focus-visible:ring-2 focus-visible:ring-[#ca1026]/40 dark:text-[#ff6b7d]`;
 
 /** Botón solo con ícono (cerrar, borrar, editar…), mismo alto que los demás. */
 export const BOTON_ICONO =
@@ -41,13 +41,13 @@ export const BOTON_ICONO =
 
 /** Enlace de texto (ver todos, reprocesar…). */
 export const ENLACE =
-  "inline-flex items-center gap-1.5 text-sm font-semibold text-[#F02615] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F02615]/40 rounded";
+  "inline-flex items-center gap-1.5 text-sm font-semibold text-[#ca1026] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ca1026]/40 rounded dark:text-[#ff6b7d]";
 
 /** Botón de filtro o pestaña: rojo cuando está activo. Usar con aria-pressed. */
 export function claseFiltro(activo: boolean): string {
   return `${BOTON_BASE} border font-semibold ${
     activo
-      ? "border-[#F02615] bg-[#F02615] text-white shadow-[0_8px_20px_-12px_rgba(240,38,21,0.95)]"
+      ? "border-[#ca1026] bg-[#ca1026] text-white"
       : "border-fp-line-strong bg-fp-surface text-fp-ink hover:bg-fp-surface-hover"
   }`;
 }
@@ -86,8 +86,10 @@ export function Encabezado({
   return (
     <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
-        {modulo ? <p className="eyebrow">{modulo}</p> : null}
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-fp-ink sm:text-[28px] sm:leading-tight">
+        {modulo ? (
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fp-faint">{modulo}</p>
+        ) : null}
+        <h1 className="mt-0.5 text-xl font-extrabold tracking-[-0.02em] text-fp-ink sm:text-[22px] sm:leading-tight">
           {titulo}
         </h1>
         {descripcion ? <p className="sr-only">{descripcion}</p> : null}
@@ -102,9 +104,9 @@ type TonoChip = "neutro" | "exito" | "aviso" | "peligro" | "info";
 
 const TONOS_CHIP: Record<TonoChip, string> = {
   neutro: "border-fp-line-strong bg-fp-surface text-fp-dim",
-  exito: "border-[#2FBF71]/40 bg-[#2FBF71]/10 text-[#1f9d5b] dark:text-[#5fd99a]",
-  aviso: "border-[#FAB701]/45 bg-[#FAB701]/10 text-[#a77a00] dark:text-[#ffcf4d]",
-  peligro: "border-[#F02615]/40 bg-[#F02615]/10 text-[#d1200f] dark:text-[#ff6b5e]",
+  exito: "border-[#0f7a4f]/25 bg-[#e3f5ec] text-[#0f7a4f] dark:bg-[#2FBF71]/15 dark:text-[#5fd99a]",
+  aviso: "border-[#8a5a00]/20 bg-[#fff3d6] text-[#8a5a00] dark:bg-[#FAB701]/15 dark:text-[#ffcf4d]",
+  peligro: "border-[#ca1026]/30 bg-[#fde8eb] text-[#b3122a] dark:bg-[#ca1026]/15 dark:text-[#ff6b7d]",
   info: "border-[#4C8DFF]/40 bg-[#4C8DFF]/10 text-[#2f6fd6] dark:text-[#8db6ff]",
 };
 
@@ -137,7 +139,7 @@ export function Panel({
   id?: string;
 }) {
   return (
-    <section id={id} className={`glass flex min-w-0 flex-col rounded-2xl ${sinPadding ? "" : "p-5"} ${className}`}>
+    <section id={id} className={`glass flex min-w-0 flex-col rounded-[14px] ${sinPadding ? "" : "p-5"} ${className}`}>
       {titulo || acciones ? (
         <div
           className={`flex flex-wrap items-center justify-between gap-3 ${sinPadding ? "border-b border-fp-line px-5 py-4" : "mb-4"}`}
@@ -154,7 +156,7 @@ export function Panel({
 /** Barra de filtros: búsqueda, fechas y botones de filtro en una sola franja. */
 export function BarraFiltros({ children, etiqueta }: { children: ReactNode; etiqueta?: string }) {
   return (
-    <div role={etiqueta ? "group" : undefined} aria-label={etiqueta} className="glass flex flex-wrap items-end gap-3 rounded-2xl p-4">
+    <div role={etiqueta ? "group" : undefined} aria-label={etiqueta} className="glass flex flex-wrap items-end gap-3 rounded-[14px] p-4">
       {children}
     </div>
   );
@@ -244,21 +246,14 @@ export function Indicador({
 }) {
   return (
     <div
-      className={`glass relative flex min-w-0 flex-col overflow-hidden rounded-2xl p-4 sm:p-5 ${alerta ? "!border-[#FAB701]/55" : ""}`}
-      style={{
-        backgroundImage: `linear-gradient(135deg, ${color}24 0%, transparent 70%)`,
-        boxShadow: `0 22px 40px -22px ${color}70, 0 14px 28px -16px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px ${color}24`,
-      }}
+      className={`glass relative flex min-w-0 flex-col overflow-hidden rounded-[14px] p-4 sm:p-5 ${alerta ? "!border-[#FAB701]/55" : ""}`}
     >
-      <p className="flex items-start justify-between gap-2 text-[11px] font-bold uppercase leading-tight tracking-[0.14em] text-fp-dim">
-        <span>{etiqueta}</span>
-        <span
-          aria-hidden="true"
-          className="mt-0.5 size-2.5 shrink-0 rotate-45 rounded-[2px]"
-          style={{ background: color, boxShadow: `0 0 8px ${color}80` }}
-        />
+      {/* Raya superior con el color del indicador, como en los reportes FP */}
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px]" style={{ background: color }} />
+      <p className="text-[11px] font-bold uppercase leading-tight tracking-[0.08em] text-fp-dim">
+        {etiqueta}
       </p>
-      <p className="mt-3 text-[28px] font-extrabold leading-none tracking-tight text-fp-ink tabular-nums sm:text-[34px]">
+      <p className="mt-3 text-[26px] font-extrabold leading-none tracking-tight text-fp-ink tabular-nums sm:text-[30px]">
         {typeof valor === "number" ? valor.toLocaleString("es-PE") : valor}
       </p>
       {detalle ? (
@@ -281,7 +276,7 @@ export function Indicador({
             className="h-full rounded-full"
             style={{
               width: `${Math.min(100, Math.max(0, porcentaje))}%`,
-              background: alerta ? "#FAB701" : `linear-gradient(90deg, ${color}99, ${color})`,
+              background: alerta ? "#FAB701" : color,
             }}
           />
         </div>

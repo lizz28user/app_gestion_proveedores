@@ -412,8 +412,8 @@ export function ReceptionDetailView({ receptionId }: { receptionId: string }) {
       {/* Encabezado */}
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="eyebrow">Gestión de recepción</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-fp-ink sm:text-[28px] sm:leading-tight">{recepcion.proveedor}</h1>
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-fp-faint">Gestión de recepción</p>
+          <h1 className="mt-0.5 text-xl font-extrabold tracking-[-0.02em] text-fp-ink sm:text-[22px] sm:leading-tight">{recepcion.proveedor}</h1>
           <p className="mt-2 inline-flex h-7 items-center rounded-full border border-fp-line-strong bg-fp-surface px-3 font-mono text-xs font-semibold text-fp-dim">
             RUC {recepcion.ruc}
           </p>

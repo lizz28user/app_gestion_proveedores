@@ -295,7 +295,7 @@ export function PanelModulos() {
       {/* relative z-10: el resumen por hora se despliega por encima de los indicadores de abajo */}
       <section className="relative z-10 grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="glass glass-edge rounded-[22px] p-6 !shadow-[0_26px_50px_-22px_rgba(0,0,0,0.9),0_0_0_1px_rgba(240,38,21,0.10),inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-24px_40px_-30px_rgba(240,38,21,0.35)]">
+          <div className="glass rounded-[14px] p-5">
             <p className="flex items-center gap-2 text-sm font-semibold text-fp-dim">
               <Icono>
                 <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -303,11 +303,11 @@ export function PanelModulos() {
               </Icono>
               {hoy}
             </p>
-            <h2 className="mt-2 text-[34px] font-extrabold leading-tight tracking-tight text-fp-ink sm:text-[40px]">
-              {saludoActual}, <span className="text-[#F02615]">{usuario.nombres.split(" ")[0]}</span>
+            <h2 className="mt-1 text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-fp-ink sm:text-[28px]">
+              {saludoActual}, <span className="text-[#ca1026]">{usuario.nombres.split(" ")[0]}</span>
             </h2>
             <p className="mt-1 flex items-center gap-2 text-sm text-fp-dim">
-              <svg viewBox="0 0 24 24" fill="#F02615" aria-hidden="true" className="size-4">
+              <svg viewBox="0 0 24 24" fill="#ca1026" aria-hidden="true" className="size-4">
                 <path d="M12 22s7-6.2 7-11.5a7 7 0 0 0-14 0C5 15.8 12 22 12 22Zm0-8.5a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z" />
               </svg>
               Plataforma de recepción - Punta Negra
@@ -344,7 +344,7 @@ export function PanelModulos() {
               {puedeAccesarRuta(rolUsuario, "/garita/registro-de-llegada") ? (
                 <Link
                   href="/garita/registro-de-llegada"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F02615] to-[#B32515] px-5 text-sm font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_28px_-10px_rgba(240,38,21,0.95)] transition hover:brightness-110"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#ca1026] px-5 text-sm font-bold text-white hover:bg-[#97091b] transition hover:brightness-110"
                 >
                   Registrar llegada
                 </Link>
@@ -361,10 +361,10 @@ export function PanelModulos() {
           </div>
 
           {/* Avance de llegadas */}
-          <div className="glass rounded-[22px] p-6 !shadow-[0_26px_50px_-22px_rgba(0,0,0,0.9),0_0_0_1px_rgba(240,38,21,0.10),inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-24px_40px_-30px_rgba(240,38,21,0.35)]">
+          <div className="glass rounded-[14px] p-5">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-fp-ink">
-                <Icono className="size-7">
+              <h3 className="flex items-center gap-3 text-base font-extrabold tracking-tight text-fp-ink">
+                <Icono className="size-5 text-[#ca1026]">
                   <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" />
                   <circle cx="7" cy="18" r="1.6" />
                   <circle cx="17" cy="18" r="1.6" />
@@ -376,7 +376,7 @@ export function PanelModulos() {
                   <span className="text-3xl font-extrabold tabular-nums text-fp-ink">{llegadas}</span>
                   <span className="text-lg font-semibold text-fp-faint"> /{total}</span>
                 </span>
-                <span className="rounded-full bg-gradient-to-b from-[#F02615] to-[#B32515] px-3 py-0.5 text-sm font-bold text-white shadow-[0_8px_16px_-6px_rgba(240,38,21,0.9),inset_0_1px_0_rgba(255,255,255,0.35)]">
+                <span className="rounded-full bg-[#ca1026] px-3 py-0.5 text-sm font-bold text-white">
                   {avancePct}%
                 </span>
               </p>
@@ -401,10 +401,10 @@ export function PanelModulos() {
         </div>
 
         {/* Agenda por hora */}
-        <div className="glass glass-edge flex min-w-0 flex-col rounded-[22px] p-6 !shadow-[0_26px_50px_-22px_rgba(0,0,0,0.9),0_0_0_1px_rgba(240,38,21,0.10),inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-24px_40px_-30px_rgba(240,38,21,0.35)]">
+        <div className="glass flex min-w-0 flex-col rounded-[14px] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-fp-ink">
-              <Icono className="size-7">
+            <h3 className="flex items-center gap-3 text-base font-extrabold tracking-tight text-fp-ink">
+              <Icono className="size-5 text-[#ca1026]">
                 <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />
               </Icono>
               LPNs y proveedores por hora
@@ -415,7 +415,7 @@ export function PanelModulos() {
                   <circle cx="12" cy="13" r="8" />
                   <path d="M12 9v4l2.5 2M9 2h6" />
                 </Icono>
-                Hora pico: <span className="font-extrabold text-[#F02615]">{pico.hora}:00</span>
+                Hora pico: <span className="font-extrabold text-[#ca1026]">{pico.hora}:00</span>
               </p>
             ) : null}
           </div>
@@ -458,14 +458,14 @@ export function PanelModulos() {
                       tabIndex={vacia ? -1 : 0}
                       aria-label={`${h.hora}:00, ${h.lpns} LPNs, ${h.proveedores} proveedores`}
                       className={`group relative flex min-w-0 flex-col items-center rounded-lg outline-none transition-colors ${
-                        vacia ? "" : "cursor-default focus-visible:ring-2 focus-visible:ring-[#F02615]/50"
+                        vacia ? "" : "cursor-default focus-visible:ring-2 focus-visible:ring-[#ca1026]/50"
                       }`}
                     >
                       {/* Área de la barra: valor sobre la barra, misma altura para todas las horas */}
                       <span className="relative flex h-[200px] w-full flex-col items-center justify-end pt-6">
                         <span
                           className={`mb-1 text-sm font-extrabold tabular-nums ${
-                            vacia ? "text-fp-faint" : esPico ? "text-[#F02615]" : "text-fp-ink"
+                            vacia ? "text-fp-faint" : esPico ? "text-[#ca1026]" : "text-fp-ink"
                           }`}
                         >
                           {vacia ? "–" : h.lpns.toLocaleString("es-PE")}
@@ -476,10 +476,10 @@ export function PanelModulos() {
                               vacia
                                 ? "bg-fp-track"
                                 : esPico
-                                  ? "bg-gradient-to-t from-[#B32515] to-[#F02615] shadow-[0_0_18px_rgba(240,38,21,0.5)]"
+                                  ? "bg-[#ca1026]"
                                   : esAhora
-                                    ? "bg-gradient-to-t from-[#c98f00] to-[#FAB701] shadow-[0_0_16px_rgba(250,183,1,0.45)]"
-                                    : "bg-gradient-to-t from-[#76797B]/50 to-[#9a9da0] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.8)] group-hover:from-[#F02615]/50 group-hover:to-[#F02615]/80"
+                                    ? "bg-[#e0a100]"
+                                    : "bg-[#d6cfd3] group-hover:bg-[#ca1026]/60"
                             }`}
                             style={{
                               height: vacia ? "3px" : `${Math.max(4, (h.lpns / topeEje) * 100)}%`,
@@ -495,7 +495,7 @@ export function PanelModulos() {
                       </span>
                       <span
                         className={`mt-1 rounded-full px-3 py-1 text-xs font-semibold tabular-nums ${
-                          vacia ? "text-fp-faint/60" : "border border-fp-line bg-fp-surface text-fp-dim shadow-[0_6px_12px_-8px_rgba(0,0,0,0.8)]"
+                          vacia ? "text-fp-faint/60" : "border border-fp-line bg-fp-surface text-fp-dim"
                         }`}
                       >
                         {h.proveedores} prov.
@@ -509,7 +509,7 @@ export function PanelModulos() {
                         >
                           <p className="flex items-baseline justify-between gap-2 border-b border-fp-line pb-2">
                             <span className="text-sm font-extrabold text-fp-ink">{h.hora}:00 – {h.hora}:59</span>
-                            <span className="text-xs font-bold text-[#F02615]">
+                            <span className="text-xs font-bold text-[#ca1026]">
                               {h.lpns.toLocaleString("es-PE")} LPNs
                             </span>
                           </p>
@@ -518,7 +518,7 @@ export function PanelModulos() {
                               {h.detalle.slice(0, 8).map((p) => (
                                 <li key={p.nombre} className="flex items-center justify-between gap-3 text-xs">
                                   <span className="flex min-w-0 items-center gap-2">
-                                    <span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 rounded-[1px] bg-[#F02615]" />
+                                    <span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 rounded-[1px] bg-[#ca1026]" />
                                     <span className="truncate font-medium text-fp-ink" title={p.nombre}>
                                       {p.nombre}
                                     </span>
@@ -549,9 +549,9 @@ export function PanelModulos() {
           ) : (
             <div className="mt-4 flex min-h-[260px] flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-fp-line-strong text-center">
               <span aria-hidden="true" className="flex gap-1.5">
-                <span className="size-2.5 rotate-45 rounded-[2px] bg-[#F02615]" />
+                <span className="size-2.5 rotate-45 rounded-[2px] bg-[#ca1026]" />
                 <span className="size-2.5 rotate-45 rounded-[2px] bg-[#76797B]" />
-                <span className="size-2.5 rotate-45 rounded-[2px] bg-[#F02615]/60" />
+                <span className="size-2.5 rotate-45 rounded-[2px] bg-[#ca1026]/60" />
               </span>
               <p className="max-w-xs text-sm text-fp-dim">
                 {resumen?.faltanLpns
@@ -569,7 +569,7 @@ export function PanelModulos() {
           etiqueta="Citas agendadas"
           valor={resumen?.citas ?? 0}
           detalle={`${resumen?.proveedores ?? 0} proveedores`}
-          color="#F02615"
+          color="#ca1026"
           icono={<><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M8 15l2 2 4-4" /></>}
           badge={{ texto: `${(resumen?.unidades ?? 0).toLocaleString("es-PE")} und.`, tono: "sube" }}
         />
@@ -596,7 +596,7 @@ export function PanelModulos() {
           etiqueta="Incidencias abiertas"
           valor={resumen?.incidenciasAbiertas ?? 0}
           detalle="de proveedores"
-          color="#F02615"
+          color="#ca1026"
           icono={<><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v4M12 17.5v.01" /></>}
           badge={{
             texto: `${resumen?.incidenciasAbiertas ?? 0} abiertas`,
@@ -608,10 +608,10 @@ export function PanelModulos() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
       <EstadoPuertas puertas={resumen?.puertas ?? { libres: 0, reservadas: 0, ocupadas: 0, inactivas: 0, total: 0 }} />
       {/* Actividad reciente */}
-      <section aria-label="Actividad reciente" className="glass rounded-[22px] p-6 !shadow-[0_26px_50px_-22px_rgba(0,0,0,0.9),0_0_0_1px_rgba(240,38,21,0.10),inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-24px_40px_-30px_rgba(240,38,21,0.35)]">
+      <section aria-label="Actividad reciente" className="glass rounded-[14px] p-5">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-fp-ink">
-            <Icono className="size-7">
+          <h3 className="flex items-center gap-3 text-base font-extrabold tracking-tight text-fp-ink">
+            <Icono className="size-5 text-[#ca1026]">
               <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
             </Icono>
             Actividad reciente
@@ -619,7 +619,7 @@ export function PanelModulos() {
           {puedeAccesarRuta(rolUsuario, "/garita/historico-llegadas") ? (
             <Link
               href="/garita/historico-llegadas"
-              className="inline-flex items-center gap-1 text-sm font-bold text-fp-ink transition hover:text-[#F02615]"
+              className="inline-flex items-center gap-1 text-sm font-bold text-fp-ink transition hover:text-[#ca1026]"
             >
               Ver historial
               <Icono className="size-4">
@@ -633,7 +633,7 @@ export function PanelModulos() {
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-sm">
               <thead>
-                <tr className="bg-fp-sunken text-fp-dim">
+                <tr className="text-fp-dim">
                   <th scope="col" className="rounded-l-lg px-3 py-2 font-semibold">Hora</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Proveedor</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Proceso</th>
@@ -648,12 +648,12 @@ export function PanelModulos() {
                     <td className="px-3 py-3 text-fp-ink">{fila.proceso}</td>
                     <td className="px-3 py-3 text-center">
                       <span
-                        className={`inline-flex min-w-28 justify-center rounded-full border px-3 py-1 text-xs font-bold shadow-[0_8px_16px_-8px_var(--b),inset_0_1px_0_rgba(255,255,255,0.35)] ${
+                        className={`inline-flex min-w-28 justify-center rounded-full px-3 py-1 text-xs font-bold ${
                           fila.estado === "Finalizada"
-                            ? "border-[#4be093]/40 bg-gradient-to-b from-[#26b36a] to-[#177a45] text-white [--b:#2FBF71]"
+                            ? "bg-[#e3f5ec] text-[#0f7a4f] dark:bg-[#2FBF71]/15 dark:text-[#5fd99a]"
                             : fila.estado === "En proceso"
-                              ? "border-[#7fb2ff]/40 bg-gradient-to-b from-[#3b7bf0] to-[#1d4fb8] text-white [--b:#4C8DFF]"
-                              : "border-[#ffd75a]/50 bg-gradient-to-b from-[#FAB701] to-[#c98f00] text-[#2a2000] [--b:#FAB701]"
+                              ? "bg-[#e6effc] text-[#1f5fbf] dark:bg-[#4C8DFF]/15 dark:text-[#8db6ff]"
+                              : "bg-[#fff3d6] text-[#8a5a00] dark:bg-[#FAB701]/15 dark:text-[#ffcf4d]"
                         }`}
                       >
                         {fila.estado}
@@ -677,16 +677,16 @@ export function PanelModulos() {
         {modulos.map((modulo) => (
           <article
             key={modulo.modulo}
-            className="glass group relative w-full overflow-hidden sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.5rem)] rounded-[18px] bg-gradient-to-r from-[#F02615]/20 to-transparent !shadow-[0_20px_40px_-18px_rgba(240,38,21,0.55),0_14px_30px_-16px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] transition hover:-translate-y-0.5"
+            className="glass group relative w-full overflow-hidden sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.5rem)] rounded-[14px] transition"
           >
             <Link
               href={modulo.items[0].href}
-              className="flex items-center gap-4 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F02615]/60"
+              className="flex items-center gap-4 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ca1026]/60"
             >
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F02615] to-[#a3180c] text-white shadow-[0_12px_24px_-6px_rgba(240,38,21,0.85),inset_0_1px_0_rgba(255,255,255,0.35)]">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#ca1026]/10 text-[#ca1026]">
                 {modulo.icono}
               </span>
-              <h3 className="min-w-0 flex-1 truncate text-xl font-extrabold tracking-tight text-fp-ink">
+              <h3 className="min-w-0 flex-1 truncate text-base font-extrabold tracking-tight text-fp-ink">
                 {modulo.titulo}
               </h3>
               <Icono className="size-6 shrink-0 text-fp-dim transition group-hover:translate-x-1 group-hover:text-fp-ink">
@@ -700,7 +700,7 @@ export function PanelModulos() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="inline-flex rounded-full border border-fp-line bg-fp-sunken px-3 py-1 text-sm font-medium text-fp-dim transition hover:border-[#F02615]/50 hover:text-fp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex rounded-full border border-fp-line bg-fp-sunken px-3 py-1 text-sm font-medium text-fp-dim transition hover:border-[#ca1026]/50 hover:text-fp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {item.label}
                     </Link>
@@ -734,10 +734,10 @@ function EstadoPuertas({
   return (
     <section
       aria-label="Estado de puertas"
-      className="glass rounded-[22px] p-6 !shadow-[0_26px_50px_-22px_rgba(0,0,0,0.9),0_0_0_1px_rgba(240,38,21,0.10),inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-24px_40px_-30px_rgba(240,38,21,0.35)]"
+      className="glass rounded-[14px] p-5"
     >
-      <h3 className="flex items-center gap-3 text-xl font-extrabold tracking-tight text-fp-ink">
-        <Icono className="size-7">
+      <h3 className="flex items-center gap-3 text-base font-extrabold tracking-tight text-fp-ink">
+        <Icono className="size-5 text-[#ca1026]">
           <path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M14 12v.01" />
         </Icono>
         Estado de puertas
@@ -745,7 +745,7 @@ function EstadoPuertas({
 
       <div className="mt-5 flex flex-wrap items-center justify-around gap-6">
         <div className="relative size-[168px] shrink-0">
-          <svg viewBox="0 0 140 140" className="size-full -rotate-90 drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]" role="img" aria-label={`${puertas.total} puertas: ${puertas.libres} libres, ${puertas.ocupadas} ocupadas, ${puertas.reservadas} reservadas`}>
+          <svg viewBox="0 0 140 140" className="size-full -rotate-90" role="img" aria-label={`${puertas.total} puertas: ${puertas.libres} libres, ${puertas.ocupadas} ocupadas, ${puertas.reservadas} reservadas`}>
             <circle cx="70" cy="70" r={r} fill="none" stroke="var(--fp-track)" strokeWidth="16" />
             {filas.map((f) => {
               if (f.n <= 0) return null;
@@ -763,7 +763,6 @@ function EstadoPuertas({
                   strokeWidth="16"
                   strokeDasharray={`${Math.max(0, largo - 2)} ${circ}`}
                   strokeDashoffset={-desfase}
-                  style={{ filter: `drop-shadow(0 0 5px ${f.color}99)` }}
                 />
               );
             })}
@@ -781,7 +780,7 @@ function EstadoPuertas({
                 <span
                   aria-hidden="true"
                   className="size-3.5 rounded-full"
-                  style={{ background: f.color, boxShadow: `0 0 10px ${f.color}` }}
+                  style={{ background: f.color }}
                 />
                 {f.texto}
               </span>
@@ -810,7 +809,7 @@ function completarHoras(horas: LpnsHora[]): LpnsHora[] {
 
 function Chip({ children, icono }: { children: ReactNode; icono: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-xl border border-fp-line bg-fp-surface px-3.5 py-2 text-sm font-medium text-fp-ink shadow-[0_10px_18px_-12px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)]">
+    <span className="inline-flex items-center gap-2 rounded-xl border border-fp-line bg-fp-surface px-3 py-1.5 text-sm font-medium text-fp-ink">
       <Icono className="size-4 text-fp-dim">{icono}</Icono>
       {children}
     </span>
@@ -843,40 +842,35 @@ function Kpi({
 }) {
   const tonoBadge =
     badge.tono === "sube"
-      ? "border-[#2FBF71]/40 bg-[#2FBF71]/15 text-[#4be093]"
+      ? "border-transparent bg-[#e3f5ec] text-[#0f7a4f] dark:bg-[#2FBF71]/15 dark:text-[#5fd99a]"
       : badge.tono === "alerta"
-        ? "border-[#F02615]/45 bg-[#F02615]/15 text-[#ff6a5a]"
+        ? "border-transparent bg-[#fde8eb] text-[#b3122a] dark:bg-[#ca1026]/15 dark:text-[#ff6b7d]"
         : "border-fp-line-strong bg-fp-surface text-fp-dim";
   return (
-    <div
-      className="glass relative overflow-hidden rounded-[18px] p-4"
-      style={{
-        backgroundImage: `linear-gradient(135deg, ${color}24 0%, transparent 70%)`,
-        boxShadow: `0 22px 40px -22px ${color}70, 0 14px 28px -16px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px ${color}24`,
-      }}
-    >
-      <div className="flex items-start gap-4">
+    <div className="glass relative overflow-hidden rounded-[14px] p-4">
+      {/* Raya superior con el color del indicador, como en los reportes FP */}
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px]" style={{ background: color }} />
+      <div className="flex items-start gap-3">
         <span
-          className="flex size-14 shrink-0 items-center justify-center rounded-2xl text-white"
-          style={{
-            background: `linear-gradient(135deg, ${color}, ${color}a6)`,
-            boxShadow: `0 10px 20px -8px ${color}cc, inset 0 1px 0 rgba(255,255,255,0.35)`,
-          }}
+          className="flex size-10 shrink-0 items-center justify-center rounded-xl"
+          style={{ background: `${color}14`, color }}
         >
-          <Icono className="size-7">{icono}</Icono>
+          <Icono className="size-5">{icono}</Icono>
         </span>
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-base font-bold tracking-tight text-fp-ink">{etiqueta}</p>
+          <p className="truncate text-[12px] font-bold uppercase tracking-[0.08em] text-fp-dim" title={etiqueta}>
+            {etiqueta}
+          </p>
+          <div className="mt-2 flex items-end justify-between gap-2">
+            <p className="text-[32px] font-extrabold leading-none tracking-tight tabular-nums text-fp-ink">
+              {typeof valor === "number" ? valor.toLocaleString("es-PE") : valor}
+            </p>
             <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold tabular-nums shadow-[0_6px_12px_-8px_rgba(0,0,0,0.8)] ${tonoBadge}`}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold tabular-nums ${tonoBadge}`}
             >
               {badge.tono === "sube" ? "↑" : badge.tono === "alerta" ? "↑" : "="} {badge.texto}
             </span>
           </div>
-          <p className="mt-1 text-[40px] font-extrabold leading-none tracking-tight tabular-nums text-fp-ink">
-            {typeof valor === "number" ? valor.toLocaleString("es-PE") : valor}
-          </p>
           <p className="mt-2 text-sm text-fp-dim">{detalle}</p>
         </div>
       </div>
