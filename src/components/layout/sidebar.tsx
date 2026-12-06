@@ -8,6 +8,8 @@ import { useSession } from "@/lib/use-session";
 
 type SidebarContentProps = {
   collapsed: boolean;
+  /** En el menú móvil se muestra el logo arriba (en escritorio ya está en la franja roja). */
+  movil?: boolean;
   onNavigate?: () => void;
   onClose?: () => void;
 };
@@ -18,6 +20,8 @@ type NavItem = {
   href: string;
   label: string;
   icon: (props: IconProps) => ReactNode;
+  /** Color del módulo: ícono y recuadro en el menú. */
+  color: string;
 };
 
 type NavSection = {
@@ -37,16 +41,19 @@ const SECTIONS: NavSection[] = [
         href: "/garita/registro-de-llegada",
         label: "Registro de llegada",
         icon: ClockIcon,
+        color: "#4C8DFF",
       },
       {
         href: "/garita/gestion-recepcion",
         label: "Gestión de recepción",
         icon: ClipboardCheckIcon,
+        color: "#2FBF71",
       },
       {
         href: "/garita/historico-llegadas",
         label: "Histórico de llegadas",
         icon: HistoryIcon,
+        color: "#A48BFF",
       },
     ],
   },
@@ -59,16 +66,19 @@ const SECTIONS: NavSection[] = [
         href: "/agendamientos/dashboard",
         label: "Dashboard",
         icon: GridIcon,
+        color: "#FAB701",
       },
       {
         href: "/agendamientos/incidencias-de-proveedores",
         label: "Incidencias de proveedores",
         icon: AlertTriangleIcon,
+        color: "#FF7A45",
       },
       {
         href: "/agendamientos/reportes-de-citas",
         label: "Reportes de citas",
         icon: CalendarIcon,
+        color: "#F5C542",
       },
     ],
   },
@@ -81,16 +91,19 @@ const SECTIONS: NavSection[] = [
         href: "/datos-maestros/incidencias",
         label: "Incidencias",
         icon: AlertCircleIcon,
+        color: "#FF6B8B",
       },
       {
         href: "/datos-maestros/cambio-mp",
         label: "Cambio MP",
         icon: RefreshIcon,
+        color: "#E86BC0",
       },
       {
         href: "/datos-maestros/catalogo-de-productos",
         label: "Catálogo de productos",
         icon: PackageIcon,
+        color: "#22C3C3",
       },
     ],
   },
@@ -103,6 +116,7 @@ const SECTIONS: NavSection[] = [
         href: "/usuarios",
         label: "Gestión de usuarios",
         icon: UsersIcon,
+        color: "#A3A6AE",
       },
     ],
   },
@@ -110,6 +124,7 @@ const SECTIONS: NavSection[] = [
 
 export function SidebarContent({
   collapsed,
+  movil = false,
   onNavigate,
   onClose,
 }: SidebarContentProps) {
@@ -151,6 +166,7 @@ export function SidebarContent({
 
   return (
     <div className="flex h-full flex-col">
+      {movil ? (
       <div
         className={`flex shrink-0 items-center border-b border-fp-line ${
           collapsed ? "h-16 justify-center px-2" : "gap-3 px-5 py-5"
@@ -167,7 +183,7 @@ export function SidebarContent({
           <span className="flex min-w-0 flex-col gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/logo-fp-color.svg"
+              src="/brand/logo-fp-blanco.svg"
               alt="Farmacias Peruanas"
               className="h-9 w-auto self-start"
             />
@@ -175,7 +191,7 @@ export function SidebarContent({
               <span className="text-[13px] font-bold tracking-tight text-fp-ink">
                 SIRA
               </span>
-              <span className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#F02615]">
+              <span className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.22em] text-white/75">
                 Punta Negra
               </span>
             </span>
@@ -193,6 +209,7 @@ export function SidebarContent({
           </button>
         )}
       </div>
+      ) : null}
 
       <nav
         aria-label="Navegación principal"
@@ -206,6 +223,7 @@ export function SidebarContent({
                 href: "/dashboard",
                 label: "Panel general",
                 icon: GridIcon,
+                color: "#F02615",
               }}
               active={pathname === "/dashboard"}
               collapsed={collapsed}
@@ -249,16 +267,15 @@ export function SidebarContent({
                       onClick={() => toggleSection(section.id)}
                       aria-expanded={isOpen}
                       aria-controls={`${sectionIdPrefix}-${section.id}`}
-                      className={`flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[10px] font-bold uppercase tracking-[0.2em] transition-colors hover:bg-fp-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                        sectionHasActive ? "text-fp-dim" : "text-fp-faint"
+                      className={`mt-2 flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[10px] font-extrabold uppercase tracking-[0.06em] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+                        sectionHasActive ? "text-[#ffc2cb]" : "text-white/50"
                       }`}
                     >
                       <SectionIcon className="size-3.5 shrink-0" />
-                      <span className="min-w-0 flex-1 truncate">
-                        {section.title}
-                      </span>
+                      <span className="shrink truncate">{section.title}</span>
+                      <span aria-hidden="true" className="h-px min-w-0 flex-1 bg-gradient-to-r from-white/20 to-transparent" />
                       <ChevronIcon
-                        className={`size-3.5 shrink-0 text-fp-faint transition-transform duration-200 ${
+                        className={`size-3.5 shrink-0 text-white/50 transition-transform duration-200 ${
                           isOpen ? "rotate-180" : ""
                         }`}
                       />
@@ -288,12 +305,12 @@ export function SidebarContent({
         </ul>
       </nav>
 
-      <div className="shrink-0 border-t border-fp-line p-3">
+      <div className="shrink-0 p-3">
         {collapsed ? (
           <div className="flex flex-col items-center gap-2">
             <span
               title={`${nombreCompleto} · ${rolVisible}`}
-              className="flex size-9 items-center justify-center rounded-full bg-[#F02615] text-xs font-bold text-white shadow-[0_6px_18px_-6px_rgba(240,38,21,0.9)]"
+              className="flex size-9 items-center justify-center rounded-full bg-white text-xs font-extrabold text-[#97091b]"
             >
               {iniciales}
             </span>
@@ -308,17 +325,20 @@ export function SidebarContent({
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-3 rounded-xl border border-fp-line bg-fp-surface px-2.5 py-2">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#F02615] text-xs font-bold text-white shadow-[0_6px_18px_-6px_rgba(240,38,21,0.9)]">
+          <div className="flex items-center gap-3 rounded-2xl bg-white/[0.08] px-2.5 py-2.5 ring-1 ring-inset ring-white/15">
+            <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-white to-[#ffd6dc] text-xs font-extrabold text-[#7a0716] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.6)]">
               {iniciales}
+              <span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-[#2FBF71] ring-2 ring-[#3a030d]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-foreground">
+              <p className="truncate text-sm font-bold text-white">
                 {nombreCompleto}
               </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {rolVisible}
-              </p>
+              {rolVisible ? (
+                <p className="mt-0.5 inline-flex max-w-full truncate rounded-full bg-white/10 px-2 py-px text-[10.5px] font-semibold text-white/80">
+                  {rolVisible}
+                </p>
+              ) : null}
             </div>
             <button
               type="button"
@@ -355,24 +375,29 @@ function SidebarLink({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       title={collapsed ? item.label : undefined}
-      className={`group relative flex h-10 items-center rounded-xl text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-        collapsed ? "justify-center px-2" : "gap-3 px-3"
+      className={`group relative flex h-11 items-center rounded-xl text-[13.5px] transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+        collapsed ? "justify-center px-1.5" : "gap-3 px-2 pr-3"
       } ${
         active
-          ? "bg-gradient-to-r from-[#F02615]/25 to-transparent font-semibold text-fp-ink shadow-[inset_0_1px_0_var(--glass-highlight)]"
-          : "text-fp-dim hover:bg-fp-surface-hover hover:text-fp-ink"
+          ? "bg-white font-bold text-[#7a0716] shadow-[0_10px_24px_-12px_rgba(0,0,0,0.7)]"
+          : "font-medium text-white/80 hover:bg-white/[0.08] hover:text-white"
       }`}
     >
-      {active && (
-        <span
-          aria-hidden="true"
-          className="absolute inset-y-2.5 left-0 w-[3px] rounded-full bg-[#F02615] shadow-[0_0_12px_#F02615]"
-        />
-      )}
-      <Icon
-        className={`size-[18px] shrink-0 ${active ? "text-[#F02615]" : "text-fp-faint group-hover:text-fp-dim"}`}
-      />
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      <span
+        aria-hidden="true"
+        className="flex size-8 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-105"
+        style={
+          active
+            ? { color: "#ffffff", background: "linear-gradient(135deg, #ca1026, #7a0716)" }
+            : { color: item.color, background: "rgba(255,255,255,0.08)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)" }
+        }
+      >
+        <Icon className="size-[17px]" />
+      </span>
+      {!collapsed && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
+      {active && !collapsed ? (
+        <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[#ca1026]" />
+      ) : null}
     </Link>
   );
 }

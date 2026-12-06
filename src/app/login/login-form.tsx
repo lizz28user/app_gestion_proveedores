@@ -6,11 +6,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginFormValues } from "@/lib/auth";
 
 const inputClasses =
-  "block h-[52px] w-full rounded-full border border-[#d9dadd] bg-[#ffffff] pl-12 pr-4 text-base text-[#161618] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow] placeholder:text-[#8a8c90] focus-visible:border-[#F02615] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/20 aria-invalid:border-red-500";
+  "block h-12 w-full rounded-xl border border-[#e0d9dd] bg-[#ffffff] pl-12 pr-4 text-base text-[#161618] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow] placeholder:text-[#8a8c90] focus-visible:border-[#ca1026] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ca1026]/15 aria-invalid:border-red-500";
 
-const etiquetaClasses = "text-[15px] font-bold text-white";
-
-export function LoginForm() {
+/** `claro`: el formulario va sobre un fondo claro (vidrio): etiquetas en oscuro. */
+export function LoginForm({ claro = false }: { claro?: boolean }) {
+  const etiquetaClasses = `text-sm font-bold ${claro ? "text-[#1f1c20]" : "text-white"}`;
+  const errorClasses = `text-sm font-medium ${claro ? "text-[#c01b0c]" : "text-[#ff8a7d]"}`;
   const [authError, setAuthError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [verPassword, setVerPassword] = useState(false);
@@ -116,7 +117,7 @@ export function LoginForm() {
         </div>
 
         {errors.dni ? (
-          <p id="dni-error" role="alert" className="text-sm font-medium text-[#ff8a7d]">
+          <p id="dni-error" role="alert" className={errorClasses}>
             {errors.dni.message}
           </p>
         ) : null}
@@ -181,7 +182,7 @@ export function LoginForm() {
         </div>
 
         {errors.password ? (
-          <p id="password-error" role="alert" className="text-sm font-medium text-[#ff8a7d]">
+          <p id="password-error" role="alert" className={errorClasses}>
             {errors.password.message}
           </p>
         ) : null}
@@ -191,7 +192,7 @@ export function LoginForm() {
         type="submit"
         disabled={isSubmitting}
         aria-busy={isSubmitting}
-        className="mt-1 inline-flex h-14 w-full items-center justify-center gap-3 rounded-full bg-[#F02615] px-6 text-xl font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_14px_32px_-12px_rgba(240,38,21,0.95)] transition-[filter,transform] hover:brightness-110 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F02615]/30 disabled:cursor-not-allowed disabled:opacity-70"
+        className="mt-1 inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-[#ca1026] px-6 text-base font-extrabold text-white shadow-[0_6px_16px_-8px_rgba(202,16,38,0.8)] transition-[background-color,transform] hover:bg-[#97091b] active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ca1026]/30 disabled:cursor-not-allowed disabled:opacity-70"
       >
         {isSubmitting ? (
           <>

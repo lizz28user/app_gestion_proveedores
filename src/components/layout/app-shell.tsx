@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Footer } from "./footer";
 import { Header } from "./header";
 import { SidebarContent } from "./sidebar";
+import { useSession } from "@/lib/use-session";
 
 const STORAGE_KEY = "sidebar-collapsed";
 
@@ -14,6 +15,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
+  const { usuario, loading: cargandoSesion } = useSession();
+
+  // La cookie puede existir aunque la sesión ya no sea válida (venció o se abrió en
+  // otro navegador). Sin este paso las pantallas quedaban en blanco: se vuelve al login.
+  useEffect(() => {
+    if (cargandoSesion || usuario) return;
+    const destino = window.location.pathname + window.location.search;
+    window.location.replace(`/login?redirect=${encodeURIComponent(destino)}`);
+  }, [cargandoSesion, usuario]);
 
   useEffect(() => {
     try {
@@ -133,12 +143,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [mobileOpen, closeMobile]);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen flex-col">
+      {/* Franja de marca a todo lo ancho, encima del menú y del contenido */}
+      <Header
+        onOpenMobileSidebar={openMobile}
+        onToggleCollapse={toggleCollapse}
+        collapsed={collapsed}
+        mobileOpen={mobileOpen}
+      />
+
+      <div className="flex min-w-0 flex-1">
       {/* Sidebar de escritorio */}
       <aside
         id="app-sidebar"
-        className={`glass-bar sticky top-0 hidden h-screen shrink-0 border-r border-fp-line transition-[width] duration-200 ease-out lg:block ${
-          collapsed ? "w-20" : "w-[264px]"
+        className={`menu-fp sticky top-[60px] hidden h-[calc(100vh-60px)] shrink-0 transition-[width] duration-200 ease-out lg:block ${
+          collapsed ? "w-20" : "w-[272px]"
         }`}
       >
         <SidebarContent collapsed={collapsed} />
@@ -166,12 +185,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           role="dialog"
           aria-modal="true"
           aria-label="Menú de navegación"
-          className={`absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-fp-line bg-[var(--drawer)] shadow-2xl backdrop-blur-xl transition-transform duration-200 ease-out ${
+          className={`menu-fp absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-2xl backdrop-blur-xl transition-transform duration-200 ease-out ${
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
           <SidebarContent
             collapsed={false}
+            movil
             onClose={closeMobile}
             onNavigate={closeMobile}
           />
@@ -179,13 +199,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header
-          onOpenMobileSidebar={openMobile}
-          onToggleCollapse={toggleCollapse}
-          collapsed={collapsed}
-          mobileOpen={mobileOpen}
-        />
-
         <main
           id="main-content"
           className="flex-1 px-4 py-6 sm:px-6 lg:px-8"
@@ -195,6 +208,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
 
         <Footer />
+      </div>
       </div>
     </div>
   );

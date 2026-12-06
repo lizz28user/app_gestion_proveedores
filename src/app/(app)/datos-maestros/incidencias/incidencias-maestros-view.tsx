@@ -12,6 +12,7 @@ import {
   generarId,
   guardarIncidenciasMaestro,
   incidenciaMaestroSchema,
+  siguienteTicketMaestro,
   type EstadoIncidenciaMaestro,
   type IncidenciaMaestro,
 } from "@/lib/incidencias-maestros";
@@ -90,7 +91,7 @@ export function IncidenciasMaestrosView() {
       .filter((i) => !soloCriticas || esCritica(i, ahora))
       .filter(
         (i) =>
-          !q || [i.sku, i.descripcion, i.motivo, i.registradoPor].some((v) => v.toLowerCase().includes(q)),
+          !q || [i.ticket, i.sku, i.descripcion, i.motivo, i.registradoPor].some((v) => v.toLowerCase().includes(q)),
       )
       .sort((a, b) => b.fechaRegistro.localeCompare(a.fechaRegistro));
   }, [lista, busqueda, estadoFiltro, soloCriticas, ahora]);
@@ -146,8 +147,10 @@ export function IncidenciasMaestrosView() {
       setAviso({ tipo: "exito", texto: `Incidencia del SKU ${producto.sku} actualizada.` });
     } else {
       if (!permisos.crear) return;
+      const ticket = siguienteTicketMaestro(lista);
       const nueva: IncidenciaMaestro = {
         id: generarId("DM"),
+        ticket,
         fechaRegistro: ahoraIso,
         sku: producto.sku,
         descripcion: producto.descripcion,
@@ -157,7 +160,7 @@ export function IncidenciasMaestrosView() {
         registradoPor: usuario ? `${usuario.nombres} ${usuario.apellidos}`.trim() : "",
       };
       persistir([nueva, ...lista]);
-      setAviso({ tipo: "exito", texto: `Incidencia registrada para el SKU ${producto.sku}.` });
+      setAviso({ tipo: "exito", texto: `Ticket ${ticket} registrado para el SKU ${producto.sku}.` });
     }
     setAbierto(false);
   }
@@ -171,8 +174,9 @@ export function IncidenciasMaestrosView() {
 
   function exportar() {
     descargarExcel(`Incidencias_Datos_Maestros_${fechaArchivo()}.xlsx`, "Incidencias", [
-      ["Fecha de registro", "SKU", "Descripción", "Motivo", "Estado", "Días", "Crítica", "Fecha de resolución", "Registrado por"],
+      ["Ticket", "Fecha de registro", "SKU", "Descripción", "Motivo", "Estado", "Días", "Crítica", "Fecha de resolución", "Registrado por"],
       ...filtradas.map((i) => [
+        i.ticket,
         formatearFechaHora(i.fechaRegistro),
         i.sku,
         i.descripcion,
@@ -273,10 +277,11 @@ export function IncidenciasMaestrosView() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] text-left text-sm">
+          <table className="w-full min-w-[1080px] text-left text-sm">
             <caption className="sr-only">Incidencias de datos maestros</caption>
             <thead>
               <tr className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-fp-faint">
+                <th scope="col" className="px-4 py-3">Ticket</th>
                 <th scope="col" className="px-4 py-3">Registro</th>
                 <th scope="col" className="px-4 py-3">SKU</th>
                 <th scope="col" className="px-4 py-3">Descripción</th>
@@ -289,7 +294,7 @@ export function IncidenciasMaestrosView() {
             <tbody className="divide-y divide-[var(--fp-line)]">
               {visibles.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-14 text-center text-sm text-fp-dim">
+                  <td colSpan={8} className="px-4 py-14 text-center text-sm text-fp-dim">
                     {lista.length === 0 ? "Aún no hay incidencias registradas." : "Ninguna incidencia coincide con los filtros."}
                   </td>
                 </tr>
@@ -299,6 +304,11 @@ export function IncidenciasMaestrosView() {
                   const critica = esCritica(i, ahora);
                   return (
                     <tr key={i.id} className={`transition-colors hover:bg-fp-surface ${critica ? "bg-[#F02615]/[0.05]" : ""}`}>
+                      <td className="whitespace-nowrap px-4 py-3">
+                        <span className="inline-flex items-center rounded-md border border-fp-line bg-fp-surface px-2 py-0.5 font-mono text-[12px] font-bold text-fp-ink">
+                          {i.ticket}
+                        </span>
+                      </td>
                       <td className="whitespace-nowrap px-4 py-3 text-fp-dim">
                         {formatearFechaHora(i.fechaRegistro)}
                         {i.registradoPor ? <span className="block text-[11px] text-fp-faint">{i.registradoPor}</span> : null}

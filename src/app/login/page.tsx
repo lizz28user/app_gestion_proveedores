@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { LoginForm } from "./login-form";
+import { LoginDisenoA, LoginDisenoB, LoginDisenoC, LoginVidrio } from "./disenos";
+
 
 export const metadata: Metadata = {
   title: "Iniciar sesión",
@@ -56,139 +58,113 @@ const FUNCIONES = [
   },
 ];
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // Vista previa de propuestas de diseño: /login?diseno=a|b|c
+  const { diseno } = await searchParams;
+  if (diseno === "a") return <LoginDisenoA />;
+  if (diseno === "b") return <LoginDisenoB />;
+  if (diseno === "c") return <LoginDisenoC />;
+  if (diseno === "columna") return <LoginVidrio />;
+
   return (
-    <main className="relative isolate flex min-h-screen overflow-hidden bg-[#10131a]">
-      {/* Fotografía del centro de distribución a pantalla completa */}
-      <div aria-hidden="true" className="fixed inset-0 -z-20 overflow-hidden">
-      <div className="absolute inset-0">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/brand/sira-fondo.jpg"
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover object-center lg:inset-auto lg:left-0 lg:top-1/2 lg:-ml-[13%] lg:h-auto lg:w-[113%] lg:max-w-none lg:-translate-y-1/2"
-      />
+    <div className="relative isolate flex min-h-screen flex-col overflow-hidden bg-[#2a0209] text-white">
+      {/* Foto del centro de distribución a pantalla completa, con un acercamiento lento */}
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-20 h-[46vh] overflow-hidden lg:inset-0 lg:h-auto">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/sira-fondo-cd.jpg"
+          alt=""
+          className="login-foto h-full w-full object-cover object-[30%_40%] lg:object-[50%_32%]"
+        />
       </div>
-      </div>
-      {/* Degradado oscuro sutil: lado del formulario y base de los textos */}
+
+      {/* Velo en los tonos de la cabecera: guinda abajo y a la izquierda, la fachada queda a la vista */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 -z-10 bg-black/35 bg-[linear-gradient(90deg,rgba(8,10,16,0)_0%,rgba(8,10,16,0)_62%,rgba(8,10,16,0.5)_100%),linear-gradient(0deg,rgba(8,10,16,0.6)_0%,rgba(8,10,16,0)_42%)] lg:bg-transparent"
+        className="absolute inset-x-0 top-0 -z-10 h-[46vh] bg-[linear-gradient(180deg,rgba(42,2,9,0.55)_0%,rgba(42,2,9,0)_30%,rgba(58,3,13,0.65)_75%,#2a0209_100%)] lg:inset-0 lg:h-auto lg:bg-[linear-gradient(180deg,rgba(42,2,9,0.6)_0%,rgba(42,2,9,0)_22%,rgba(42,2,9,0)_42%,rgba(74,4,16,0.82)_72%,rgba(42,2,9,0.96)_100%),linear-gradient(90deg,rgba(74,4,16,0.55)_0%,rgba(74,4,16,0)_45%)]"
       />
 
-      {/* Curvas rojas y blancas de la identidad corporativa */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 420 200"
-        className="pointer-events-none absolute left-0 top-0 -z-10 w-[min(62vw,400px)]"
-      >
-        <path d="M0 0H380C330 46 238 100 128 122C74 133 32 154 0 182Z" fill="#E0230F" />
-        <path d="M0 182C32 154 74 133 128 122C238 100 330 46 380 0H404C352 52 252 112 138 136C86 147 40 170 0 204Z" fill="#fff" opacity="0.92" />
-      </svg>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1600 160"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[9vh] min-h-[56px] w-full"
-      >
-        <path d="M0 160V76C380 134 900 124 1600 24V160Z" fill="#E0230F" />
-        <path d="M0 76C380 134 900 124 1600 24V10C900 110 380 120 0 62Z" fill="#fff" opacity="0.92" />
-      </svg>
+      {/* Marca */}
+      <header className="flex items-center gap-4 px-5 pt-5 sm:px-10 sm:pt-7">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/logo-fp-blanco.svg" alt="Farmacias Peruanas" className="h-9 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)] sm:h-11" />
+        <span aria-hidden="true" className="h-8 w-px bg-white/40" />
+        <span className="text-[15px] font-extrabold tracking-[-0.01em] drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)] sm:text-[17px]">
+          SIRA · Punta Negra
+        </span>
+      </header>
 
-      {/* Logo de Farmacias Peruanas, sobre la curva roja */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/brand/logo-fp-blanco.svg"
-        alt="Farmacias Peruanas"
-        className="absolute left-5 top-4 z-10 h-9 w-auto sm:left-8 sm:top-5 sm:h-11"
-      />
-
-      <div className="relative grid w-full items-stretch gap-10 px-5 pb-20 pt-24 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,410px)] lg:gap-8 lg:pb-16 lg:pt-10">
-        {/* Eslogan y funciones: abajo, para dejar a la vista el letrero del almacén */}
-        <section className="order-2 flex flex-col justify-end gap-8 lg:order-1 lg:min-h-[80vh]">
-          <h2 className="text-[clamp(1.9rem,3vw,2.7rem)] font-extrabold italic leading-[1.05] tracking-tight text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.5)]">
+      <main className="flex flex-1 flex-col gap-8 px-5 pb-8 pt-[22vh] sm:px-10 lg:flex-row lg:items-end lg:justify-between lg:gap-12 lg:pb-12 lg:pt-0">
+        {/* Mensaje y módulos */}
+        <section className="order-2 max-w-2xl lg:order-1">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] ring-1 ring-inset ring-white/25 backdrop-blur-sm">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#ffd0d6]" />
+            Centro de distribución Punta Negra
+          </p>
+          <h2 className="mt-4 text-[clamp(2.2rem,4.6vw,4.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] [text-shadow:0_4px_24px_rgba(0,0,0,0.35)]">
             Cada entrega,
-            <span className="ml-3 inline-block -skew-x-6 bg-[#E0230F] px-4 py-0.5 not-italic shadow-[0_6px_18px_-8px_rgba(0,0,0,0.6)]">
-              bajo control.
-            </span>
+            <br />
+            <span className="bg-gradient-to-r from-white to-[#ffc2cb] bg-clip-text text-transparent">bajo control.</span>
           </h2>
+          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/85 sm:text-base">
+            Citas, llegadas y recepción de proveedores en un solo lugar, en tiempo real.
+          </p>
 
-          <ul className="grid max-w-[700px] grid-cols-1 gap-x-3 gap-y-9 pt-5 sm:grid-cols-3">
+          <ul className="mt-7 grid gap-3 sm:grid-cols-3">
             {FUNCIONES.map((f) => {
               const Icono = f.icono;
               return (
                 <li
                   key={f.titulo}
-                  className="group relative flex flex-col items-center rounded-2xl border border-white/20 bg-[#16181c]/60 px-3 pb-4 pt-9 text-center backdrop-blur-sm transition duration-200 hover:-translate-y-1 hover:border-white/40 hover:bg-[#16181c]/75"
+                  className="group flex gap-3 rounded-2xl bg-white/[0.09] p-4 ring-1 ring-inset ring-white/20 backdrop-blur-md transition-colors duration-200 hover:bg-white/[0.16]"
                 >
-                  <span className="absolute -top-6 flex size-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#F02615] to-[#a3180c] text-white shadow-[0_6px_14px_-6px_rgba(0,0,0,0.6)] transition-transform duration-200 group-hover:scale-105">
-                    <Icono className="size-7" />
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ca1026] to-[#4a0410] ring-1 ring-inset ring-white/25">
+                    <Icono className="size-6" />
                   </span>
-                  <span className="text-base font-bold text-white">{f.titulo}</span>
-                  <span className="mt-1 text-[12.5px] leading-snug text-white/85">
-                    {f.texto}
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-[15px] font-extrabold">{f.titulo}</span>
+                    <span className="mt-0.5 text-[12.5px] leading-snug text-white/75">{f.texto}</span>
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className="mt-3 h-[2px] w-12 rounded-full bg-[#F02615]"
-                  />
                 </li>
               );
             })}
           </ul>
         </section>
 
-        {/* Panel de acceso */}
-        <section className="relative order-1 mx-auto w-full max-w-[410px] self-center overflow-hidden rounded-[28px] border border-white/20 bg-[#1c1e22]/65 p-6 shadow-[0_0_0_1px_rgba(240,38,21,0.28),0_24px_60px_-24px_rgba(0,0,0,0.65)] backdrop-blur-lg sm:p-8 lg:order-2 lg:justify-self-end">
-          <span
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#F02615] via-[#F02615]/60 to-transparent"
+        {/* Tarjeta de acceso */}
+        <section className="relative order-1 w-full max-w-[400px] self-center overflow-hidden rounded-[22px] bg-white p-7 text-[#1f1c20] shadow-[0_30px_80px_-20px_rgba(20,0,5,0.75)] ring-1 ring-black/5 sm:p-8 lg:order-2 lg:shrink-0 lg:self-end">
+          <span aria-hidden="true" className="barra-fp absolute inset-x-0 top-0 h-1.5" />
+
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/sira-logo-transparente.png"
+            alt="SIRA · Sistema Integral de Recepción y Abastecimiento"
+            className="w-full max-w-[220px]"
           />
+          <h1 className="mt-5 text-[24px] font-extrabold tracking-[-0.02em]">Accede a SIRA</h1>
+          <p className="mt-1 text-sm text-[#5d5961]">Ingresa con tu usuario y contraseña.</p>
 
-          <div className="flex items-center gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/sira-logo-cromo.png"
-              alt="SIRA"
-              className="w-[52%] max-w-[190px]"
-            />
-            <p className="border-l-2 border-[#F02615] pl-3 text-[13px] font-semibold leading-snug text-white">
-              Sistema Integral de Recepción y Abastecimiento
-            </p>
+          <div className="mt-6">
+            <LoginForm claro />
           </div>
 
-          <header className="mt-5 flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="size-5 shrink-0 rotate-45 rounded-[5px] bg-gradient-to-br from-[#ff4a37] to-[#B32515]"
-            />
-            <h1 className="text-[22px] font-extrabold tracking-tight text-white sm:text-[25px]">
-              Accede con tu usuario
-            </h1>
-          </header>
-
-          <div className="mt-5">
-            <LoginForm />
-          </div>
-
-          <p className="mt-5 flex items-center justify-center gap-2 border-t border-white/10 pt-4 text-xs text-white/70">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="size-4 text-[#F02615]"
-            >
-              <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
-              <circle cx="12" cy="9.5" r="2.5" />
+          <p className="mt-6 flex items-center justify-center gap-2 border-t border-[#e8e3e6] pt-4 text-xs text-[#8b868e]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-3.5 text-[#ca1026]">
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
             </svg>
-            Plataforma de recepción - Punta Negra
+            Acceso solo para personal autorizado
           </p>
         </section>
-      </div>
-    </main>
+      </main>
+
+      <footer className="px-5 pb-5 text-xs text-white/60 sm:px-10">
+        © {new Date().getFullYear()} Farmacias Peruanas · Plataforma de recepción
+      </footer>
+    </div>
   );
 }

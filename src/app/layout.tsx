@@ -14,13 +14,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#181920",
+  themeColor: "#97091b",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // Tema por defecto: Negro. El script de <head> aplica el tema guardado (Negro o Gris).
-    <html lang="es" className="fp theme-negro dark" suppressHydrationWarning>
+    // Tema por defecto: Blanco. El script de <head> aplica el tema guardado (Blanco, Gris o Negro).
+    <html lang="es" className="fp theme-blanco" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: temaInitScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

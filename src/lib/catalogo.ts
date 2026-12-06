@@ -9,6 +9,7 @@ import * as XLSX from "xlsx";
  */
 export type Producto = {
   sku: string;
+  ean: string;
   descripcion: string;
   mp: string;
   undsPallet: string;
@@ -208,6 +209,20 @@ export function filasACatalogo(filas: Record<string, unknown>[]): ResultadoCarga
     }
     productos[sku] = {
       sku,
+      ean: String(
+        valorColumna(fila, [
+          "EAN",
+          "EAN13",
+          "EAN 13",
+          "Código de barras",
+          "Codigo de barras",
+          "Cod Barras",
+          "Código Barras",
+          "Codigo Barras",
+          "Barcode",
+          "GTIN",
+        ]),
+      ).trim(),
       descripcion,
       mp: String(valorColumna(fila, ["MP", "Master Pack", "Masterpack"])).trim(),
       undsPallet: String(valorColumna(fila, ["Unds PALLET", "Unds Pallet", "Unidades por pallet", "Pallet"])).trim(),

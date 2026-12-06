@@ -16,6 +16,7 @@ export const MOTIVOS_SUGERIDOS = [
 
 export type IncidenciaMaestro = {
   id: string;
+  ticket: string; // Código legible tipo ticket, p. ej. IM-0001
   fechaRegistro: string; // ISO con hora
   sku: string;
   descripcion: string;
@@ -37,6 +38,7 @@ const LS_KEY = "portal-proveedores:incidencias-maestros";
 
 const guardadaSchema = z.object({
   id: z.string(),
+  ticket: z.string().optional().default(""),
   fechaRegistro: z.string(),
   sku: z.string(),
   descripcion: z.string(),
@@ -52,13 +54,54 @@ export function cargarIncidenciasMaestro(): IncidenciaMaestro[] {
     if (!raw) return [];
     const lista: unknown = JSON.parse(raw);
     if (!Array.isArray(lista)) return [];
-    return lista.flatMap((item) => {
+    const parseadas = lista.flatMap((item) => {
       const r = guardadaSchema.safeParse(item);
       return r.success ? [r.data] : [];
     });
+    // Asigna un ticket a las incidencias antiguas que todavía no lo tienen.
+    const { lista: conTicket, cambiado } = asignarTicketsFaltantes(parseadas);
+    if (cambiado) guardarIncidenciasMaestro(conTicket);
+    return conTicket;
   } catch {
     return [];
   }
+}
+
+/** Prefijo del código de ticket de estas incidencias. */
+export const PREFIJO_TICKET_MAESTRO = "IM";
+
+/** Extrae el número correlativo de un ticket (0 si no tiene). */
+function numeroDeTicket(ticket: string | undefined): number {
+  const m = /(\d+)\s*$/.exec(ticket ?? "");
+  return m ? Number(m[1]) : 0;
+}
+
+/** Da formato a un ticket: IM-0001. */
+export function formatearTicketMaestro(numero: number): string {
+  return `${PREFIJO_TICKET_MAESTRO}-${String(numero).padStart(4, "0")}`;
+}
+
+/** Siguiente ticket correlativo a partir de la lista actual. */
+export function siguienteTicketMaestro(lista: IncidenciaMaestro[]): string {
+  const max = lista.reduce((m, i) => Math.max(m, numeroDeTicket(i.ticket)), 0);
+  return formatearTicketMaestro(max + 1);
+}
+
+/** Numera (por orden de registro) las incidencias que no tengan ticket. */
+function asignarTicketsFaltantes(
+  lista: IncidenciaMaestro[],
+): { lista: IncidenciaMaestro[]; cambiado: boolean } {
+  const faltan = lista.filter((i) => !i.ticket);
+  if (faltan.length === 0) return { lista, cambiado: false };
+  let max = lista.reduce((m, i) => Math.max(m, numeroDeTicket(i.ticket)), 0);
+  const asignado = new Map<string, string>();
+  for (const i of [...faltan].sort((a, b) => a.fechaRegistro.localeCompare(b.fechaRegistro))) {
+    asignado.set(i.id, formatearTicketMaestro(++max));
+  }
+  return {
+    lista: lista.map((i) => (i.ticket ? i : { ...i, ticket: asignado.get(i.id) ?? i.ticket })),
+    cambiado: true,
+  };
 }
 
 export function guardarIncidenciasMaestro(lista: IncidenciaMaestro[]): void {

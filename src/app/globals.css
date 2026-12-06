@@ -20,43 +20,43 @@
   /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Negro (por defecto) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   :root,
   html.theme-negro {
-    --background: 232 12% 10%;
-    --foreground: 30 14% 95%;
-    --card: 232 9% 14%;
-    --card-foreground: 30 14% 95%;
-    --popover: 232 9% 15%;
-    --popover-foreground: 30 14% 95%;
-    --muted: 232 7% 19%;
-    --muted-foreground: 228 3% 65%;
+    /* Negro en grafito cálido: neutro, deja resaltar la franja roja y el menú guinda */
+    --background: 340 5% 9%;
+    --foreground: 345 15% 95%;
+    --card: 330 6% 13%;
+    --card-foreground: 345 15% 95%;
+    --popover: 330 6% 14%;
+    --popover-foreground: 345 15% 95%;
+    --muted: 330 5% 18%;
+    --muted-foreground: 340 4% 68%;
     --border: 0 0% 100% / 0.1;
     --input: 0 0% 100% / 0.16;
 
-    --fp-ink-rgb: 244 242 240;
-    --fp-dim-rgb: 163 164 168;
-    --fp-faint-rgb: 107 108 112;
-    --fp-surface: rgba(255, 255, 255, 0.07);
-    --fp-surface-hover: rgba(255, 255, 255, 0.11);
-    --fp-sunken: rgba(0, 0, 0, 0.16);
-    --fp-line: rgba(255, 255, 255, 0.13);
-    --fp-line-strong: rgba(255, 255, 255, 0.22);
-    --fp-track: rgba(255, 255, 255, 0.14);
+    --fp-ink-rgb: 245 241 242;
+    --fp-dim-rgb: 184 176 179;
+    --fp-faint-rgb: 130 122 125;
+    --fp-surface: rgba(255, 255, 255, 0.06);
+    --fp-surface-hover: rgba(255, 255, 255, 0.1);
+    --fp-sunken: rgba(0, 0, 0, 0.18);
+    --fp-icon-tile: #2c2729;
+    --fp-head-bg: #2a2527;
+    --fp-line: rgba(255, 255, 255, 0.1);
+    --fp-line-strong: rgba(255, 255, 255, 0.18);
+    --fp-track: rgba(255, 255, 255, 0.12);
 
-    --glass: rgba(255, 255, 255, 0.085);
-    --glass-strong: rgba(255, 255, 255, 0.13);
-    --glass-weak: rgba(255, 255, 255, 0.045);
-    --glass-edge: rgba(255, 255, 255, 0.15);
-    --glass-highlight: rgba(255, 255, 255, 0.2);
-    --glass-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.8);
-    --glass-bar: rgba(26, 27, 34, 0.6);
-    --drawer: rgba(26, 27, 34, 0.96);
+    --glass: #242022;
+    --glass-strong: #282325;
+    --glass-weak: #221e20;
+    --glass-edge: rgba(255, 255, 255, 0.08);
+    --glass-highlight: rgba(255, 255, 255, 0.05);
+    --glass-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+    --glass-bar: #1f1b1d;
+    --drawer: #242022;
 
-    --page: #181920;
+    --page: #1a1718;
     --page-lights:
-      radial-gradient(560px 560px at -4% -8%, rgba(240, 38, 21, 0.34), transparent 70%),
-      radial-gradient(520px 520px at 104% 46%, rgba(160, 20, 12, 0.4), transparent 70%),
-      radial-gradient(460px 460px at 52% 112%, rgba(250, 183, 1, 0.14), transparent 70%),
-      radial-gradient(460px 460px at 30% 44%, rgba(120, 124, 135, 0.22), transparent 70%);
-    --page-grid: rgba(255, 255, 255, 0.03);
+      radial-gradient(700px 520px at 0% 0%, rgba(202, 16, 38, 0.07), transparent 70%);
+    --page-grid: transparent;
 
     color-scheme: dark;
   }
@@ -71,8 +71,8 @@
     --popover-foreground: 240 3% 10%;
     --muted: 220 6% 80%;
     --muted-foreground: 220 2% 25%;
-    --border: 0 0% 0% / 0.1;
-    --input: 0 0% 0% / 0.16;
+    --border: 0 0% 0% / 0.22;
+    --input: 0 0% 0% / 0.32;
 
     --fp-ink-rgb: 22 22 24;
     --fp-dim-rgb: 61 62 64;
@@ -80,24 +80,27 @@
     --fp-surface: rgba(255, 255, 255, 0.5);
     --fp-surface-hover: rgba(255, 255, 255, 0.72);
     --fp-sunken: rgba(255, 255, 255, 0.42);
-    --fp-line: rgba(0, 0, 0, 0.1);
-    --fp-line-strong: rgba(0, 0, 0, 0.18);
-    --fp-track: rgba(0, 0, 0, 0.09);
+    --fp-icon-tile: #eef0f3;
+    --fp-head-bg: #eceef1;
+    /* Líneas negras: bordes, separadores y tablas bien marcados */
+    --fp-line: rgba(0, 0, 0, 0.2);
+    --fp-line-strong: rgba(0, 0, 0, 0.34);
+    --fp-track: rgba(0, 0, 0, 0.12);
 
     --glass: rgba(255, 255, 255, 0.5);
     --glass-strong: rgba(255, 255, 255, 0.72);
     --glass-weak: rgba(255, 255, 255, 0.38);
-    --glass-edge: rgba(255, 255, 255, 0.75);
+    --glass-edge: rgba(0, 0, 0, 0.26);
     --glass-highlight: rgba(255, 255, 255, 0.9);
     --glass-shadow: 0 18px 44px -24px rgba(30, 30, 40, 0.35);
-    --glass-bar: rgba(232, 233, 236, 0.62);
+    --glass-bar: rgba(232, 233, 236, 0.97);
     --drawer: rgba(232, 233, 236, 0.97);
 
     --page: #d4d6da;
     --page-lights:
-      radial-gradient(560px 520px at -4% -8%, rgba(240, 38, 21, 0.16), transparent 70%),
-      radial-gradient(520px 480px at 104% 46%, rgba(118, 121, 123, 0.35), transparent 70%),
-      radial-gradient(440px 420px at 52% 112%, rgba(250, 183, 1, 0.1), transparent 70%),
+      radial-gradient(560px 520px at -4% -8%, rgba(240, 38, 21, 0.1), transparent 70%),
+      radial-gradient(520px 480px at 104% 46%, rgba(118, 121, 123, 0.3), transparent 70%),
+      radial-gradient(440px 420px at 52% 112%, rgba(250, 183, 1, 0.07), transparent 70%),
       radial-gradient(420px 380px at 30% 44%, rgba(255, 255, 255, 0.5), transparent 70%);
     --page-grid: rgba(0, 0, 0, 0.035);
 
@@ -106,42 +109,44 @@
 
   /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Blanco â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   html.theme-blanco {
-    --background: 30 20% 97%;
-    --foreground: 240 3% 6%;
+    /* Tema "Gris" (el de inicio): fondo gris marcado, tarjetas blancas y rojo #ca1026 */
+    --background: 330 4% 89%;
+    --foreground: 285 7% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 240 3% 6%;
+    --card-foreground: 285 7% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 3% 6%;
-    --muted: 30 10% 93%;
-    --muted-foreground: 220 2% 25%;
-    --border: 0 0% 0% / 0.08;
-    --input: 0 0% 0% / 0.14;
+    --popover-foreground: 285 7% 12%;
+    --muted: 330 18% 95%;
+    --muted-foreground: 270 4% 36%;
+    --border: 330 12% 90%;
+    --input: 330 8% 84%;
+    --primary: 353 85% 43%;
+    --ring: 353 85% 43%;
 
-    --fp-ink-rgb: 15 15 16;
-    --fp-dim-rgb: 61 62 64;
-    --fp-faint-rgb: 122 123 126;
-    --fp-surface: rgba(255, 255, 255, 0.7);
-    --fp-surface-hover: rgba(255, 255, 255, 0.95);
-    --fp-sunken: rgba(245, 242, 239, 0.75);
-    --fp-line: rgba(0, 0, 0, 0.08);
-    --fp-line-strong: rgba(0, 0, 0, 0.15);
-    --fp-track: rgba(0, 0, 0, 0.07);
+    --fp-ink-rgb: 31 28 32;
+    --fp-dim-rgb: 93 89 97;
+    --fp-faint-rgb: 139 134 142;
+    --fp-surface: #ffffff;
+    --fp-surface-hover: #f4eff1;
+    --fp-sunken: #faf8f9;
+    --fp-icon-tile: #ffffff;
+    --fp-head-bg: #f4eff1;
+    --fp-line: #dfd9dc;
+    --fp-line-strong: #cbc4c8;
+    --fp-track: #efebed;
 
-    --glass: rgba(255, 255, 255, 0.66);
-    --glass-strong: rgba(255, 255, 255, 0.88);
-    --glass-weak: rgba(255, 255, 255, 0.55);
-    --glass-edge: rgba(0, 0, 0, 0.06);
-    --glass-highlight: rgba(255, 255, 255, 1);
-    --glass-shadow: 0 16px 40px -24px rgba(60, 30, 20, 0.22);
-    --glass-bar: rgba(255, 255, 255, 0.7);
-    --drawer: rgba(255, 255, 255, 0.97);
+    --glass: #ffffff;
+    --glass-strong: #ffffff;
+    --glass-weak: #ffffff;
+    --glass-edge: #dcd6d9;
+    --glass-highlight: transparent;
+    --glass-shadow: 0 4px 14px rgba(42, 10, 16, 0.04);
+    --glass-bar: #ffffff;
+    --drawer: #ffffff;
 
-    --page: #f5f2ef;
-    --page-lights:
-      radial-gradient(560px 520px at -4% -8%, rgba(240, 38, 21, 0.1), transparent 70%),
-      radial-gradient(520px 480px at 104% 46%, rgba(240, 38, 21, 0.06), transparent 70%),
-      radial-gradient(440px 420px at 52% 112%, rgba(250, 183, 1, 0.08), transparent 70%);
-    --page-grid: rgba(0, 0, 0, 0.03);
+    --page: #e4e2e3;
+    --page-lights: none;
+    --page-grid: transparent;
 
     color-scheme: light;
   }
@@ -215,8 +220,8 @@
       var(--glass-weak)
     );
     border: 1px solid var(--glass-edge);
-    backdrop-filter: blur(22px) saturate(160%);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(115%);
+    -webkit-backdrop-filter: blur(22px) saturate(115%);
     box-shadow:
       inset 0 1px 0 var(--glass-highlight),
       var(--glass-shadow);
@@ -225,8 +230,8 @@
   /* Barra o menÃº de vidrio */
   .glass-bar {
     background: var(--glass-bar);
-    backdrop-filter: blur(22px) saturate(160%);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(115%);
+    -webkit-backdrop-filter: blur(22px) saturate(115%);
   }
 
   /* Esquina luminosa roja para paneles destacados */
@@ -370,11 +375,11 @@ html.theme-negro .hover\:text-slate-700:hover {
 }
 html.theme-negro .focus-visible\:ring-offset-white:focus-visible,
 html.theme-negro .focus\:ring-offset-white:focus {
-  --tw-ring-offset-color: #181920;
+  --tw-ring-offset-color: #1a1718;
 }
 html.theme-negro select option {
-  background: #22232b;
-  color: #f4f2f0;
+  background: #242022;
+  color: #f5f1f2;
 }
 
 /* â”€â”€ Gris y Blanco: variantes claras como vidrio â”€â”€ */
@@ -535,14 +540,11 @@ html.fp #main-content::before {
 }
 
 /* Entrada escalonada de los paneles de cada pantalla */
+/* Sin animación de entrada: si la pestaña está en segundo plano la animación no corre
+   y los paneles se quedaban invisibles (opacidad 0). El contenido aparece de inmediato. */
 html.fp main > * > * {
-  animation: fp-entra 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: none;
 }
-html.fp main > * > *:nth-child(2) { animation-delay: 0.06s; }
-html.fp main > * > *:nth-child(3) { animation-delay: 0.12s; }
-html.fp main > * > *:nth-child(4) { animation-delay: 0.18s; }
-html.fp main > * > *:nth-child(5) { animation-delay: 0.24s; }
-html.fp main > * > *:nth-child(n + 6) { animation-delay: 0.3s; }
 
 /* Paneles: el borde se enciende con el rojo FP al pasar el puntero */
 html.fp .glass {
@@ -625,7 +627,7 @@ html.fp #app-sidebar nav a:hover {
   transform: translateX(3px);
 }
 html.fp #app-sidebar nav a[aria-current="page"] svg {
-  filter: drop-shadow(0 0 6px rgba(240, 38, 21, 0.8));
+  filter: drop-shadow(0 0 5px rgba(240, 38, 21, 0.45));
 }
 
 /* TÃ­tulo de la pantalla con rombo de marca que late */
@@ -760,10 +762,10 @@ html.fp .eyebrow::before {
 
 /* Brillo neón en el modo oscuro */
 html.theme-negro header.glass-bar h1 {
-  text-shadow: 0 0 22px rgba(240, 38, 21, 0.4);
+  text-shadow: 0 0 22px rgba(240, 38, 21, 0.22);
 }
 html.theme-negro .eyebrow {
-  text-shadow: 0 0 12px rgba(240, 38, 21, 0.7);
+  text-shadow: 0 0 12px rgba(240, 38, 21, 0.4);
 }
 html.theme-negro .glass {
   box-shadow:
@@ -813,13 +815,13 @@ html.fp #app-sidebar nav a[aria-current="page"] {
 /* Foco de luz que sigue al puntero dentro de cada panel de vidrio */
 html.fp .glass {
   background:
-    radial-gradient(280px circle at var(--mx, -999px) var(--my, -999px), rgba(240, 38, 21, 0.2), transparent 65%),
+    radial-gradient(280px circle at var(--mx, -999px) var(--my, -999px), rgba(240, 38, 21, 0.12), transparent 65%),
     linear-gradient(145deg, var(--glass-strong), var(--glass) 45%, var(--glass-weak));
 }
 html.theme-blanco .glass,
 html.theme-gris .glass {
   background:
-    radial-gradient(280px circle at var(--mx, -999px) var(--my, -999px), rgba(240, 38, 21, 0.1), transparent 65%),
+    radial-gradient(280px circle at var(--mx, -999px) var(--my, -999px), rgba(240, 38, 21, 0.06), transparent 65%),
     linear-gradient(145deg, var(--glass-strong), var(--glass) 45%, var(--glass-weak));
 }
 
@@ -1001,3 +1003,271 @@ html.fp main [role="progressbar"] > div {
 /* El icono del header reemplaza al rombo del titulo */
 html.fp header.glass-bar h1 { padding-left: 0; }
 html.fp header.glass-bar h1::before { display: none; }
+/* ── Tema gris: los logos e íconos de color necesitan sombra para no verse apagados ── */
+html.theme-gris img[src*="/brand/"]:not([src*="fondo"]):not([src*="almacen"]) {
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.32))
+    drop-shadow(0 8px 16px rgba(0, 0, 0, 0.16)) saturate(1.2) contrast(1.06);
+}
+/* Recuadros de color del menú, del encabezado y de los paneles */
+/* Íconos del menú (tema gris): círculo claro elevado, con el aro y el trazo de color */
+html.theme-gris nav a > span[aria-hidden="true"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.12),
+    0 6px 14px -6px rgba(0, 0, 0, 0.3) !important;
+}
+html.theme-gris header.glass-bar span[aria-hidden="true"][style],
+html.theme-gris main [class*="bg-gradient-to-br"][class*="from-[#F02615]"],
+html.theme-gris main span[aria-hidden="true"][class*="rounded-xl"][style] {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 6px 14px -6px rgba(0, 0, 0, 0.4) !important;
+  filter: saturate(1.45) contrast(1.08);
+}
+html.theme-gris header.glass-bar span[aria-hidden="true"][style] svg,
+html.theme-gris main [class*="bg-gradient-to-br"][class*="from-[#F02615]"] svg {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+/* Rombos de color de los indicadores y avatar */
+html.theme-gris main span[aria-hidden="true"][class*="rotate-45"] {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)) saturate(1.3);
+}
+
+
+/*
+ * ─────────── Rediseño: franja de marca y tema Blanco limpio ───────────
+ * Encabezado igual al de los reportes FP: franja delgada con degradado guinda → rojo,
+ * logo blanco y título en negrita. En el tema Blanco se apagan los efectos
+ * futuristas (aurora, rejilla, esquinas, barridos) y los paneles son tarjetas planas.
+ */
+.barra-fp {
+  background: linear-gradient(120deg, #4a0410, #97091b 55%, #ca1026);
+  box-shadow: 0 2px 10px -4px rgba(74, 4, 16, 0.5);
+}
+.barra-fp .campo-barra:focus-visible {
+  outline: none;
+  border-color: #fff;
+  background-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+/* Menú lateral en los tonos guinda de la franja (en todos los temas):
+   se redefinen los colores de texto y superficie solo dentro del menú. */
+html.fp .menu-fp {
+  /* Rombos de marca muy tenues + luz roja abajo + degradado guinda */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Crect x='11' y='11' width='6' height='6' rx='1' transform='rotate(45 14 14)' fill='%23ffffff' fill-opacity='0.035'/%3E%3C/svg%3E"),
+    radial-gradient(120% 45% at 0% 100%, rgba(202, 16, 38, 0.45), transparent 70%),
+    radial-gradient(90% 30% at 100% 0%, rgba(255, 255, 255, 0.06), transparent 70%),
+    linear-gradient(180deg, #4a0410 0%, #380309 55%, #2a0207 100%);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
+  color: #fff;
+  --foreground: 0 0% 100%;
+  --muted: 0 0% 100% / 0.12;
+  --muted-foreground: 350 40% 86%;
+  --border: 0 0% 100% / 0.12;
+  --ring: 0 0% 100%;
+  --fp-ink-rgb: 255 255 255;
+  --fp-dim-rgb: 245 214 219;
+  --fp-faint-rgb: 214 160 170;
+  --fp-surface: rgba(255, 255, 255, 0.08);
+  --fp-surface-hover: rgba(255, 255, 255, 0.12);
+  --fp-icon-tile: rgba(255, 255, 255, 0.1);
+  --fp-line: rgba(255, 255, 255, 0.12);
+  --fp-line-strong: rgba(255, 255, 255, 0.22);
+  --glass-highlight: transparent;
+}
+html.fp .menu-fp nav a[aria-current="page"] {
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.7);
+}
+html.fp .menu-fp nav a[aria-current="page"] svg {
+  filter: none;
+}
+html.fp #app-sidebar.menu-fp {
+  border-right-color: transparent;
+}
+html.fp #app-sidebar.menu-fp::after {
+  display: none;
+}
+
+/* Blanco: fondo liso, sin luces ni animaciones decorativas */
+html.theme-blanco body::before {
+  background: var(--page);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html.theme-blanco body::after,
+html.theme-blanco #main-content::before,
+html.theme-blanco #app-sidebar::after {
+  display: none;
+}
+
+/* Blanco: paneles como tarjetas blancas planas */
+html.theme-blanco .glass,
+html.theme-blanco main .glass {
+  background: #fff;
+  border: 1px solid var(--fp-line);
+  border-radius: 14px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--glass-shadow);
+}
+html.theme-blanco .glass::before,
+html.theme-blanco .glass-edge::before,
+html.theme-blanco .glass-edge::after {
+  display: none;
+}
+html.theme-blanco a.glass:hover,
+html.theme-blanco button.glass:hover,
+html.theme-blanco .glass.hover-vivo:hover {
+  border-color: rgba(202, 16, 38, 0.45);
+  transform: none;
+  box-shadow: 0 6px 18px rgba(42, 10, 16, 0.08);
+}
+html.theme-blanco .bg-white {
+  background-color: #fff;
+  background-image: none;
+}
+html.theme-blanco .bg-slate-50 {
+  background-color: #faf8f9;
+}
+html.theme-blanco .bg-slate-100 {
+  background-color: #f4eff1;
+}
+html.theme-blanco .shadow-sm {
+  box-shadow: var(--glass-shadow);
+}
+
+/* Blanco: etiquetas, tablas y botones en el rojo de marca, sin brillos */
+html.theme-blanco .eyebrow {
+  color: #ca1026;
+}
+html.theme-blanco .eyebrow::before {
+  background: #ca1026;
+  box-shadow: none;
+  width: 14px;
+}
+html.theme-blanco thead > tr:first-child {
+  background-color: #f4eff1;
+  box-shadow: inset 0 -1px 0 var(--fp-line);
+}
+html.theme-blanco tbody tr:hover,
+html.theme-blanco main tbody tr:hover {
+  background-color: #fbf6f7;
+  box-shadow: inset 3px 0 0 #ca1026;
+}
+html.theme-blanco :is(button, a):is(.bg-red-700, .bg-red-600, .bg-\[\#F02615\]),
+html.theme-blanco main :is(button, a):is(.bg-red-700, .bg-red-600, .bg-\[\#F02615\]):not(:disabled) {
+  background-color: #ca1026;
+  background-image: none;
+  box-shadow: 0 4px 12px -6px rgba(202, 16, 38, 0.7);
+}
+html.theme-blanco :is(button, a):is(.bg-red-700, .bg-red-600, .bg-\[\#F02615\]):hover {
+  background-color: #97091b;
+  filter: none;
+}
+html.theme-blanco main span[class*="rounded-full"]:is([class*="bg-emerald-"], [class*="bg-green-"], [class*="bg-amber-"], [class*="bg-yellow-"], [class*="bg-orange-"], [class*="bg-red-"], [class*="bg-rose-"], [class*="bg-sky-"], [class*="bg-blue-"]) {
+  box-shadow: none;
+}
+html.theme-blanco main [role="progressbar"] > div {
+  box-shadow: none;
+}
+html.theme-blanco input:focus-visible,
+html.theme-blanco select:focus-visible,
+html.theme-blanco textarea:focus-visible {
+  border-color: #ca1026;
+  box-shadow: 0 0 0 3px rgba(202, 16, 38, 0.15);
+}
+html.theme-blanco #app-sidebar nav a[aria-current="page"],
+html.fp #app-sidebar nav a[aria-current="page"] {
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.7);
+}
+html.theme-blanco #app-sidebar nav a[aria-current="page"] svg {
+  filter: none;
+}
+html.theme-blanco ::selection {
+  background: rgba(202, 16, 38, 0.85);
+}
+html.theme-blanco ::-webkit-scrollbar-thumb:hover {
+  background: #ca1026;
+  background-clip: padding-box;
+}
+
+/* Blanco: pantallas internas más sobrias (sombras fuertes, degradados y halos fuera) */
+html.theme-blanco main .glass[class*="!shadow"],
+html.theme-blanco main [class*="!shadow"] {
+  box-shadow: var(--glass-shadow) !important;
+}
+html.theme-blanco main [class*="bg-gradient-to"][class*="from-[#F02615]"] {
+  background-image: none;
+  background-color: #ca1026;
+}
+html.theme-blanco main [class*="bg-gradient-to"][class*="from-[#F02615]/"] {
+  background-color: rgba(202, 16, 38, 0.55);
+}
+html.theme-blanco main .text-\[\#F02615\] {
+  color: #ca1026;
+}
+html.theme-blanco main .bg-\[\#F02615\] {
+  background-color: #ca1026;
+}
+html.theme-blanco main [style*="box-shadow"][aria-hidden="true"] {
+  box-shadow: none !important;
+}
+
+/* Login: acercamiento lento de la foto del centro de distribución */
+@keyframes fp-acerca {
+  from { transform: scale(1); }
+  to   { transform: scale(1.07); }
+}
+.login-foto {
+  transform-origin: 60% 40%;
+  animation: fp-acerca 24s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-foto { animation: none; }
+}
+
+/* Negro: mismo criterio sobrio que Blanco (tarjetas planas grafito, sin efectos) */
+html.theme-negro::after,
+html.theme-negro body::after,
+html.theme-negro #main-content::before {
+  display: none;
+}
+html.theme-negro body::before {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html.theme-negro .glass,
+html.theme-negro main .glass {
+  background: #242022;
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+}
+html.theme-negro .glass::before,
+html.theme-negro .glass-edge::before,
+html.theme-negro .glass-edge::after {
+  display: none;
+}
+html.theme-negro main .glass[class*="!shadow"],
+html.theme-negro main [class*="!shadow"] {
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow) !important;
+}
+html.theme-negro .dark\:bg-zinc-900 {
+  background-image: none;
+  background-color: #242022;
+  box-shadow: var(--glass-shadow);
+}
+html.theme-negro thead > tr:first-child {
+  background-color: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 -1px 0 var(--fp-line);
+}
+html.theme-negro tbody tr:hover,
+html.theme-negro main tbody tr:hover {
+  background-color: rgba(202, 16, 38, 0.1);
+  box-shadow: inset 3px 0 0 #ca1026;
+}
+html.theme-negro header.glass-bar h1,
+html.theme-negro .eyebrow,
+html.theme-negro .tabular-nums.font-extrabold,
+html.theme-negro .text-2xl.font-extrabold {
+  text-shadow: none;
+}

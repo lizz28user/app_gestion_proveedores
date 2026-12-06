@@ -58,7 +58,7 @@ export function MapaPuertas({ recepciones, nave }: { recepciones: Reception[]; n
   const resumen = [
     { n: libres, texto: "libres", color: "#2FBF71" },
     { n: reservadas, texto: "reservadas", color: "#FAB701" },
-    { n: ocupadas, texto: "ocupadas", color: "#F02615" },
+    { n: ocupadas, texto: "ocupadas", color: "#2F6FE0" },
     ...(inactivas > 0 ? [{ n: inactivas, texto: "inactivas", color: "#76797B" }] : []),
   ];
 
@@ -137,9 +137,10 @@ export function MapaPuertas({ recepciones, nave }: { recepciones: Reception[]; n
             .filter(Boolean)
             .join(" · ");
           const estilo = etapa.ocupada
-            ? "border-[#F02615]/70 bg-gradient-to-br from-[#F02615]/30 to-[#B32515]/10 shadow-[0_0_16px_-4px_rgba(240,38,21,0.55)] hover:border-[#F02615]"
+            ? "border-[#2F6FE0]/70 bg-gradient-to-br from-[#2F6FE0]/30 to-[#1F57C3]/10 shadow-[0_0_16px_-4px_rgba(47,111,224,0.55)] hover:border-[#2F6FE0]"
             : "border-[#FAB701]/70 bg-gradient-to-br from-[#FAB701]/25 to-[#FAB701]/5 hover:border-[#FAB701]";
-          const acento = etapa.ocupada ? "#F02615" : "#FAB701";
+          const acento = etapa.ocupada ? "#2F6FE0" : "#FAB701";
+          const estadoTexto = etapa.paso === 1 ? "Reservada" : etapa.paso === 2 ? "Descargando" : "Descargado";
 
           return (
             <li key={puerta}>
@@ -157,7 +158,16 @@ export function MapaPuertas({ recepciones, nave }: { recepciones: Reception[]; n
                     style={{ backgroundColor: acento, boxShadow: `0 0 8px ${acento}` }}
                   />
                 </div>
-                <p className="mt-auto truncate text-[11px] font-bold leading-tight text-fp-ink">{r.proveedor}</p>
+                <div className="mt-auto">
+                  <p
+                    className="flex items-center gap-1 text-[11px] font-extrabold uppercase leading-tight tracking-wide"
+                    style={{ color: acento }}
+                  >
+                    <span aria-hidden="true" className="size-1.5 rounded-full" style={{ backgroundColor: acento }} />
+                    {estadoTexto}
+                  </p>
+                  <p className="truncate text-[11px] font-bold leading-tight text-fp-ink">{r.proveedor}</p>
+                </div>
                 <div
                   className="mt-1 h-1 overflow-hidden rounded-full bg-fp-track"
                   role="progressbar"

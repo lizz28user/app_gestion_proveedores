@@ -6,6 +6,7 @@ import { useCruceStorage } from "@/lib/use-cruce-storage";
 import { usePermisos } from "@/lib/use-permisos";
 import { guardarMetaCruce, cargarMetaCruce, normalizarFecha } from "@/lib/citas-del-dia";
 import { fechaDesdeNombreArchivo, formatearFechaAgenda } from "@/lib/fecha-archivo";
+import { BOTON_PRIMARIO, ENLACE } from "@/components/ui/kit";
 import { PROVIDERS } from "@/app/(app)/garita/registro-de-llegada/providers-data";
 
 /** Maestro de proveedores incluido en la app (base de datos de Proveedores, de PROVEEDORES.xlsx). */
@@ -43,7 +44,7 @@ interface ArchivoCruceProps {
 }
 
 const CLASE_INPUT =
-  "block w-full text-sm text-slate-500 dark:text-zinc-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 dark:file:bg-zinc-800 dark:file:text-zinc-200";
+  "block w-full rounded-xl border border-dashed border-fp-line-strong bg-fp-sunken p-2 text-sm text-fp-dim file:mr-3 file:h-9 file:cursor-pointer file:rounded-lg file:border-0 file:bg-fp-surface-hover file:px-4 file:text-sm file:font-semibold file:text-fp-ink hover:border-[#F02615]/50 disabled:opacity-60";
 
 /**
  * Carga de la Agenda CD40 y el Reporte IKF.
@@ -90,8 +91,11 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
           // archivo cargado en este navegador; si no hay, la incluida en la app.
           maestro
             ? leerExcelArchivo(maestro, { palabraClaveEncabezados: "PROVEEDOR" })
-            : Promise.resolve(maestroGuardado() ?? MAESTRO_INTEGRADO),
+            : Promise.resolve(maestroGuardado() ?? []),
         ]);
+        // El integrado siempre va detrás como respaldo: si el archivo cargado no trae
+        // a un proveedor (o su RUC viene en otra columna), igual se resuelve su RUC.
+        const maestroCruce = [...filasMaestro, ...MAESTRO_INTEGRADO];
 
         if (filasAgenda.length === 0) {
           setEstadoAgenda("error");
@@ -104,7 +108,7 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
           throw new Error("El Reporte de Citas no tiene filas. Revisa que sea el archivo IKF (hoja REPORTE_CITAS).");
         }
 
-        const res = ejecutarCruce(filasAgenda, filasReporte, filasMaestro);
+        const res = ejecutarCruce(filasAgenda, filasReporte, maestroCruce);
 
         // Fecha de las citas según el IKF (la más repetida), para avisar si no coincide con la agenda.
         const conteo = new Map<string, number>();
@@ -179,13 +183,13 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
       case "cargando":
         return <span className="animate-pulse text-xs font-semibold text-amber-600 dark:text-amber-400">Procesando…</span>;
       default:
-        return <span className="text-xs text-slate-400 dark:text-zinc-500">Pendiente</span>;
+        return <span className="text-xs text-fp-faint">Pendiente</span>;
     }
   };
 
   if (!permisos.cargando && !permisos.crear) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="glass rounded-2xl p-5">
         <p className="text-sm text-fp-dim">
           {resultado
             ? `Datos cargados y procesados${metaGuardada?.fechaAgenda ? ` · Agenda del ${formatearFechaAgenda(metaGuardada.fechaAgenda)}` : ""}. `
@@ -199,11 +203,11 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
   const fechasNoCoinciden = Boolean(fechaAgenda && fechaIkf && fechaAgenda !== fechaIkf);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="glass rounded-2xl p-5">
       {resultado ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-zinc-50">Datos cargados y procesados</h2>
+            <h2 className="text-base font-bold tracking-tight text-fp-ink">Datos cargados y procesados</h2>
             {metaGuardada ? (
               <p className="text-xs text-fp-dim">
                 {metaGuardada.fechaAgenda
@@ -214,7 +218,7 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
               </p>
             ) : null}
           </div>
-          <button onClick={limpiarDatos} className="text-xs font-medium text-red-600 hover:underline dark:text-red-400">
+          <button type="button" onClick={limpiarDatos} className={ENLACE}>
             Cambiar archivos
           </button>
         </div>
@@ -223,7 +227,7 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
       <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* 1. Agenda */}
         <div className="flex flex-col gap-2">
-          <label htmlFor="archivo-agenda" className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+          <label htmlFor="archivo-agenda" className="text-[11px] font-bold uppercase tracking-[0.14em] text-fp-dim">
             1. Agenda CD40
           </label>
           <input
@@ -241,7 +245,7 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
           />
           {archivoAgenda && (
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-xs text-slate-600 dark:text-zinc-400" title={archivoAgenda.name}>
+              <span className="truncate text-xs text-fp-dim" title={archivoAgenda.name}>
                 {archivoAgenda.name}
               </span>
               {iconoEstado(estadoAgenda)}
@@ -258,7 +262,7 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
               </p>
             )
           ) : (
-            <p className="mt-1 text-[11px] text-slate-400 dark:text-zinc-500">
+            <p className="mt-1 text-[11px] text-fp-faint">
               Nombre con la fecha: <strong>Agenda-14.11.xlsx</strong> o <strong>Agenda-14-11-2026.xlsx</strong>
             </p>
           )}
@@ -266,7 +270,7 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
 
         {/* 2. Reporte IKF */}
         <div className="flex flex-col gap-2">
-          <label htmlFor="archivo-ikf" className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+          <label htmlFor="archivo-ikf" className="text-[11px] font-bold uppercase tracking-[0.14em] text-fp-dim">
             2. Reporte de Citas IKF
           </label>
           <input
@@ -284,7 +288,7 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
           />
           {archivoReporte && (
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-xs text-slate-600 dark:text-zinc-400" title={archivoReporte.name}>
+              <span className="truncate text-xs text-fp-dim" title={archivoReporte.name}>
                 {archivoReporte.name}
               </span>
               {iconoEstado(estadoReporte)}
@@ -299,7 +303,7 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
 
         {/* 3. Proveedores (opcional) */}
         <div className="flex flex-col gap-2">
-          <label htmlFor="archivo-maestro" className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+          <label htmlFor="archivo-maestro" className="text-[11px] font-bold uppercase tracking-[0.14em] text-fp-dim">
             3. Proveedores <span className="normal-case tracking-normal text-fp-faint">(opcional)</span>
           </label>
           <input
@@ -319,7 +323,7 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
       </div>
 
       {procesando ? (
-        <p className="mb-4 flex items-center gap-2 rounded-lg border border-fp-line bg-fp-surface px-4 py-3 text-sm text-fp-ink" role="status">
+        <p className="mb-4 flex items-center gap-2 rounded-xl border border-fp-line bg-fp-surface px-4 py-3 text-sm text-fp-ink" role="status">
           <span aria-hidden="true" className="size-2 animate-ping rounded-full bg-[#F02615]" />
           Cruzando Agenda, Reporte IKF y Proveedores…
         </p>
@@ -332,7 +336,7 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
       ) : null}
 
       {fechasNoCoinciden ? (
-        <div className="mb-4 rounded-lg border border-[#FAB701]/40 bg-[#FAB701]/10 px-4 py-3 text-sm text-fp-ink" role="alert">
+        <div className="mb-4 rounded-xl border border-[#FAB701]/50 bg-[#FAB701]/10 px-4 py-3 text-sm text-fp-ink" role="alert">
           La agenda es del <strong className="capitalize">{formatearFechaAgenda(fechaAgenda)}</strong> y el Reporte IKF trae
           citas del <strong className="capitalize">{formatearFechaAgenda(fechaIkf)}</strong>. Revisa que sean del mismo día
           antes de guardar.
@@ -340,19 +344,20 @@ export function ArchivoCruce({ onResultado }: ArchivoCruceProps) {
       ) : null}
 
       {error && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-200" role="alert">
+        <div className="mb-4 rounded-xl border border-[#F02615]/40 bg-[#F02615]/10 px-4 py-3 text-sm font-medium text-fp-ink" role="alert">
           {error}
         </div>
       )}
 
       {error && archivoAgenda && archivoReporte ? (
         <button
+          type="button"
           onClick={() => {
             ultimoProceso.current = "";
             void procesar(archivoAgenda, archivoReporte, archivoMaestro);
           }}
           disabled={procesando}
-          className="inline-flex items-center justify-center rounded-lg bg-red-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className={BOTON_PRIMARIO}
         >
           Reintentar cruce
         </button>

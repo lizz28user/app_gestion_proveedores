@@ -149,20 +149,21 @@ export function HorarioHoraHora() {
     <section aria-label="Horario hora a hora de proveedores" className="glass rounded-2xl p-6">
       {datosHora.length > 0 ? (
         <>
-          <div className="mb-6 p-4 rounded-lg bg-slate-50 dark:bg-zinc-900">
+          <div className="mb-6 p-4 rounded-lg bg-fp-sunken">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1">
+                <h3 className="text-[10px] font-bold uppercase tracking-wider text-fp-dim mb-1">
                   Detalle de carga por hora
                 </h3>
-                <p className="text-[10px] text-slate-500 dark:text-zinc-400">
+                <p className="text-[10px] text-fp-dim">
                   {datosHora.length} hora(s) con proveedores programados ·
                   {totalLpns.toLocaleString("es-PE")} LPNs totales
                 </p>
               </div>
               <button
+                type="button"
                 onClick={recargarDatos}
-                className="text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 underline flex items-center gap-1"
+                className="text-xs font-medium text-fp-dim hover:text-slate-900 dark:hover:text-zinc-100 underline flex items-center gap-1"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="M1 4v6h6M23 4v6h-6" /><path d="M20 4v6M4 4v6" /></svg>
                 Recargar
@@ -171,53 +172,53 @@ export function HorarioHoraHora() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-zinc-800">
-                    <th className="text-left p-2 text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Hora</th>
-                    <th className="text-right p-2 text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">LPNs</th>
-                    <th className="text-right p-2 text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Proveedores</th>
-                    <th className="text-center p-2 text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Detalle</th>
+                  <tr className="border-b border-fp-line">
+                    <th scope="col" className="text-left p-2 text-[9px] font-bold uppercase tracking-wider text-fp-dim">Hora</th>
+                    <th scope="col" className="text-right p-2 text-[9px] font-bold uppercase tracking-wider text-fp-dim">LPNs</th>
+                    <th scope="col" className="text-right p-2 text-[9px] font-bold uppercase tracking-wider text-fp-dim">Proveedores</th>
+                    <th scope="col" className="text-center p-2 text-[9px] font-bold uppercase tracking-wider text-fp-dim">Detalle</th>
                   </tr>
                 </thead>
                 <tbody>
                   {datosHora.map((h) => (
                     <Fragment key={h.hora}>
                       <tr
-                        className={`border-b border-slate-200 dark:border-zinc-800 cursor-pointer hover:bg-slate-50 dark:hover:bg-zinc-900 ${horaSeleccionada === h.hora ? "bg-amber-50 dark:bg-amber-500/10" : ""}`}
+                        className={`border-b border-fp-line cursor-pointer hover:bg-slate-50 dark:hover:bg-zinc-900 ${horaSeleccionada === h.hora ? "bg-amber-50 dark:bg-amber-500/10" : ""}`}
                         onClick={() => setHoraSeleccionada(horaSeleccionada === h.hora ? null : h.hora)}
                       >
                         <td className="p-2 font-medium text-slate-700 dark:text-zinc-100">{formatearHora(h.hora)}</td>
                         <td className="p-2 text-right text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
                           {h.totalLpns.toLocaleString("es-PE")}
                         </td>
-                        <td className="p-2 text-right text-[9px] text-slate-500 dark:text-zinc-400">
+                        <td className="p-2 text-right text-[9px] text-fp-dim">
                           {h.totalProveedores}
                         </td>
                         <td className="p-2 text-center">
                           {horaSeleccionada === h.hora ? (
                             <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Ver menos</span>
                           ) : (
-                            <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-bold">Ver detalle</span>
+                            <span className="text-[10px] text-fp-faint font-bold">Ver detalle</span>
                           )}
                         </td>
                       </tr>
 
                       {horaSeleccionada === h.hora && (
-                        <tr key={`${h.hora}-detalle`} className="bg-slate-50 dark:bg-zinc-900/50">
+                        <tr key={`${h.hora}-detalle`} className="bg-fp-sunken/50">
                           <td colSpan={4} className="p-3">
                             <div className="overflow-x-auto">
                               <table className="w-full text-xs">
                                 <thead>
-                                  <tr className="border-b border-slate-200 dark:border-zinc-800">
-                                    <th className="text-left p-2 text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Proveedor</th>
-                                    <th className="text-center p-2 text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">RUC</th>
-                                    <th className="text-right p-2 text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">LPNs</th>
+                                  <tr className="border-b border-fp-line">
+                                    <th className="text-left p-2 text-[9px] font-bold uppercase tracking-wider text-fp-dim">Proveedor</th>
+                                    <th className="text-center p-2 text-[9px] font-bold uppercase tracking-wider text-fp-dim">RUC</th>
+                                    <th className="text-right p-2 text-[9px] font-bold uppercase tracking-wider text-fp-dim">LPNs</th>
                                   </tr>
                                 </thead>
                                 <tbody>
                                   {h.proveedores.map((p, idx) => (
-                                    <tr key={`${p.ruc}-${idx}`} className="border-b border-slate-100 dark:border-zinc-800">
+                                    <tr key={`${p.ruc}-${idx}`} className="border-b border-fp-line">
                                       <td className="p-2 text-slate-700 dark:text-zinc-100 text-sm">{p.proveedor}</td>
-                                      <td className="p-2 text-center text-slate-500 dark:text-zinc-400 text-sm">{p.ruc}</td>
+                                      <td className="p-2 text-center text-fp-dim text-sm">{p.ruc}</td>
                                       <td className="p-2 text-right text-emerald-600 dark:text-emerald-400 font-semibold text-sm">{p.lpns.toLocaleString("es-PE")}</td>
                                     </tr>
                                   ))}
@@ -235,12 +236,13 @@ export function HorarioHoraHora() {
           </div>
         </>
       ) : (
-        <div className="p-6 text-center text-slate-500 dark:text-zinc-400">
+        <div className="p-6 text-center text-fp-dim">
           <p>No hay datos de cruce disponibles.</p>
           <p className="text-xs mt-2">Procesa los 3 archivos (Agenda, Reporte de Citas, Maestro de Proveedores) para ver el detalle por hora.</p>
           <button
+            type="button"
             onClick={recargarDatos}
-            className="mt-4 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 underline flex items-center justify-center gap-1 mx-auto"
+            className="mt-4 text-xs font-medium text-fp-dim hover:text-slate-900 dark:hover:text-zinc-100 underline flex items-center justify-center gap-1 mx-auto"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="M1 4v6h6M23 4v6h-6" /><path d="M20 4v6M4 4v6" /></svg>
             Recargar desde localStorage
