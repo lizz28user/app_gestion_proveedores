@@ -9,7 +9,8 @@ import { cargarCitasDelReporte, type LpnsHora } from "@/lib/citas-del-dia";
 import { EXTRA_ARRIVALS_STORAGE_KEY, type Arrival } from "@/app/(app)/garita/registro-de-llegada/arrivals-data";
 import { loadRecepciones } from "@/components/reception/storage";
 import { PUERTAS, puertaInactiva } from "@/components/reception/types";
-import { cargarIncidencias } from "@/lib/incidencias-proveedores";
+import { cargarIncidencias, esCritica as esCriticaProveedor } from "@/lib/incidencias-proveedores";
+import { cargarIncidenciasMaestro, esCritica as esCriticaMaestro } from "@/lib/incidencias-maestros";
 import { todayIso } from "@/lib/utils";
 
 type ModuloPanel = {
@@ -116,6 +117,9 @@ type ResumenDia = {
   enRecepcion: number;
   finalizadas: number;
   incidenciasAbiertas: number;
+  /** Resumen de incidencias para los accesos rápidos. */
+  incProveedores: ConteoIncidencias;
+  incMaestros: ConteoIncidencias;
   /** LPN (enteros) y proveedores por hora de cita, del cruce guardado para Garita. */
   porHora: LpnsHora[];
   totalLpns: number;
@@ -124,6 +128,16 @@ type ResumenDia = {
   actividad: Actividad[];
   puertas: { libres: number; reservadas: number; ocupadas: number; inactivas: number; total: number };
 };
+
+type ConteoIncidencias = { pendientes: number; enProceso: number; criticas: number };
+
+function contarIncidencias<T extends { estado: string }>(lista: T[], critica: (i: T) => boolean): ConteoIncidencias {
+  return {
+    pendientes: lista.filter((i) => i.estado === "Pendiente").length,
+    enProceso: lista.filter((i) => i.estado === "En Proceso").length,
+    criticas: lista.filter(critica).length,
+  };
+}
 
 function leerResumen(): ResumenDia {
   const reporte = cargarCitasDelReporte();
@@ -195,6 +209,8 @@ function leerResumen(): ResumenDia {
     enRecepcion: recepciones.filter((r) => r.estado === "avance").length,
     finalizadas: recepciones.filter((r) => r.estado === "finalizada").length,
     incidenciasAbiertas: cargarIncidencias().filter((i) => i.estado !== "Resuelta").length,
+    incProveedores: contarIncidencias(cargarIncidencias(), (i) => esCriticaProveedor(i)),
+    incMaestros: contarIncidencias(cargarIncidenciasMaestro(), (i) => esCriticaMaestro(i)),
     porHora: reporte?.asignado.lpnsPorHora ?? [],
     totalLpns: reporte?.asignado.totalLpns ?? 0,
     faltanLpns: Boolean(reporte && !reporte.asignado.lpnsPorHora),
@@ -605,6 +621,39 @@ export function PanelModulos() {
         />
       </section>
 
+      {/* Accesos rápidos a incidencias */}
+      {puedeAccesarRuta(rolUsuario, RUTA_INC_PROVEEDORES) || puedeAccesarRuta(rolUsuario, RUTA_INC_MAESTROS) ? (
+        <section aria-labelledby="titulo-incidencias" className="flex flex-col gap-3">
+          <h3 id="titulo-incidencias" className="flex items-center gap-3 text-base font-extrabold tracking-tight text-fp-ink">
+            <Icono className="size-5 text-[#ca1026]">
+              <path d="M12 3 2 20h20L12 3Z" />
+              <path d="M12 10v4M12 17.5v.01" />
+            </Icono>
+            Incidencias
+          </h3>
+          <div className="grid gap-3 md:grid-cols-2">
+            {puedeAccesarRuta(rolUsuario, RUTA_INC_PROVEEDORES) ? (
+              <AccesoIncidencias
+                href={RUTA_INC_PROVEEDORES}
+                titulo="Incidencias de proveedores"
+                descripcion="Citas no generadas, demoras y observaciones en la entrega."
+                conteo={resumen?.incProveedores}
+                icono={<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M18 8v4M18 15.5v.01" /></>}
+              />
+            ) : null}
+            {puedeAccesarRuta(rolUsuario, RUTA_INC_MAESTROS) ? (
+              <AccesoIncidencias
+                href={RUTA_INC_MAESTROS}
+                titulo="Incidencias de datos maestros"
+                descripcion="SKU con datos faltantes o errados en el catálogo."
+                conteo={resumen?.incMaestros}
+                icono={<><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5" /><path d="M4.5 5.5v6c0 1.4 3.4 2.5 7.5 2.5M19.5 5.5V10M4.5 11.5v6c0 1.4 3.4 2.5 7.5 2.5M18 14v3.5M18 20.5v.01" /></>}
+              />
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
       <EstadoPuertas puertas={resumen?.puertas ?? { libres: 0, reservadas: 0, ocupadas: 0, inactivas: 0, total: 0 }} />
       {/* Actividad reciente */}
@@ -805,6 +854,63 @@ function completarHoras(horas: LpnsHora[]): LpnsHora[] {
     resultado.push(porHora.get(n) ?? { hora: String(n).padStart(2, "0"), lpns: 0, proveedores: 0, detalle: [] });
   }
   return resultado;
+}
+
+const RUTA_INC_PROVEEDORES = "/agendamientos/incidencias-de-proveedores";
+const RUTA_INC_MAESTROS = "/datos-maestros/incidencias";
+
+function AccesoIncidencias({
+  href,
+  titulo,
+  descripcion,
+  conteo,
+  icono,
+}: {
+  href: string;
+  titulo: string;
+  descripcion: string;
+  conteo: ConteoIncidencias | undefined;
+  icono: ReactNode;
+}) {
+  const pendientes = conteo?.pendientes ?? 0;
+  const enProceso = conteo?.enProceso ?? 0;
+  const criticas = conteo?.criticas ?? 0;
+  const abiertas = pendientes + enProceso;
+
+  return (
+    <Link
+      href={href}
+      className="glass group flex flex-col gap-4 rounded-[14px] p-5 transition hover:border-[#ca1026]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ca1026]/50 sm:flex-row sm:items-center"
+    >
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#ca1026]/10 text-[#ca1026]">
+        <Icono className="size-6">{icono}</Icono>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex items-center gap-2 text-[15px] font-extrabold text-fp-ink">
+          {titulo}
+          {criticas > 0 ? (
+            <span className="rounded-full bg-[#fde8eb] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[#b3122a]">
+              {criticas} crítica{criticas === 1 ? "" : "s"}
+            </span>
+          ) : null}
+        </span>
+        <span className="mt-0.5 text-[13px] leading-snug text-fp-dim">{descripcion}</span>
+        <span className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+          <span className="rounded-full bg-[#fff3d6] px-2.5 py-1 text-[#8a5a00]">{pendientes} pendientes</span>
+          <span className="rounded-full bg-[#e8f0ff] px-2.5 py-1 text-[#2457b3]">{enProceso} en proceso</span>
+        </span>
+      </span>
+      <span className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end">
+        <span className="text-[30px] font-extrabold leading-none tracking-[-0.02em] text-fp-ink">{abiertas}</span>
+        <span className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#ca1026] px-3.5 text-sm font-bold text-white transition group-hover:bg-[#97091b]">
+          Ver incidencias
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </span>
+      </span>
+    </Link>
+  );
 }
 
 function Chip({ children, icono }: { children: ReactNode; icono: ReactNode }) {

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Footer } from "./footer";
 import { Header } from "./header";
 import { SidebarContent } from "./sidebar";
+import { useSession } from "@/lib/use-session";
 
 const STORAGE_KEY = "sidebar-collapsed";
 
@@ -14,6 +15,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
+  const { usuario, loading: cargandoSesion } = useSession();
+
+  // La cookie puede existir aunque la sesión ya no sea válida (venció o se abrió en
+  // otro navegador). Sin este paso las pantallas quedaban en blanco: se vuelve al login.
+  useEffect(() => {
+    if (cargandoSesion || usuario) return;
+    const destino = window.location.pathname + window.location.search;
+    window.location.replace(`/login?redirect=${encodeURIComponent(destino)}`);
+  }, [cargandoSesion, usuario]);
 
   useEffect(() => {
     try {

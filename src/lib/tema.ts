@@ -1,4 +1,5 @@
-export type TemaFp = "blanco" | "gris" | "negro";
+/** Dos temas: "blanco" (se muestra como Gris, el de inicio) y "negro" (se muestra como Oscuro). */
+export type TemaFp = "blanco" | "negro";
 
 export const TEMA_POR_DEFECTO: TemaFp = "blanco";
 
@@ -12,7 +13,7 @@ export const TEMA_STORAGE_KEY = "fp-tema-v2";
 export const temaInitScript = `(function () {
   try {
     var t = localStorage.getItem("${TEMA_STORAGE_KEY}");
-    if (t !== "blanco" && t !== "negro" && t !== "gris") t = "${TEMA_POR_DEFECTO}";
+    if (t !== "blanco" && t !== "negro") t = "${TEMA_POR_DEFECTO}";
     var c = document.documentElement.classList;
     c.remove("theme-negro", "theme-gris", "theme-blanco", "dark");
     c.add("fp", "theme-" + t);

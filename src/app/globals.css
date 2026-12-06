@@ -20,45 +20,43 @@
   /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Negro (por defecto) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   :root,
   html.theme-negro {
-    --background: 232 12% 10%;
-    --foreground: 30 14% 95%;
-    --card: 232 9% 14%;
-    --card-foreground: 30 14% 95%;
-    --popover: 232 9% 15%;
-    --popover-foreground: 30 14% 95%;
-    --muted: 232 7% 19%;
-    --muted-foreground: 228 3% 65%;
+    /* Negro en grafito cálido: neutro, deja resaltar la franja roja y el menú guinda */
+    --background: 340 5% 9%;
+    --foreground: 345 15% 95%;
+    --card: 330 6% 13%;
+    --card-foreground: 345 15% 95%;
+    --popover: 330 6% 14%;
+    --popover-foreground: 345 15% 95%;
+    --muted: 330 5% 18%;
+    --muted-foreground: 340 4% 68%;
     --border: 0 0% 100% / 0.1;
     --input: 0 0% 100% / 0.16;
 
-    --fp-ink-rgb: 244 242 240;
-    --fp-dim-rgb: 163 164 168;
-    --fp-faint-rgb: 107 108 112;
-    --fp-surface: rgba(255, 255, 255, 0.07);
-    --fp-surface-hover: rgba(255, 255, 255, 0.11);
-    --fp-sunken: rgba(0, 0, 0, 0.16);
-    --fp-icon-tile: #15171a;
-    --fp-head-bg: #14161b;
-    --fp-line: rgba(255, 255, 255, 0.13);
-    --fp-line-strong: rgba(255, 255, 255, 0.22);
-    --fp-track: rgba(255, 255, 255, 0.14);
+    --fp-ink-rgb: 245 241 242;
+    --fp-dim-rgb: 184 176 179;
+    --fp-faint-rgb: 130 122 125;
+    --fp-surface: rgba(255, 255, 255, 0.06);
+    --fp-surface-hover: rgba(255, 255, 255, 0.1);
+    --fp-sunken: rgba(0, 0, 0, 0.18);
+    --fp-icon-tile: #2c2729;
+    --fp-head-bg: #2a2527;
+    --fp-line: rgba(255, 255, 255, 0.1);
+    --fp-line-strong: rgba(255, 255, 255, 0.18);
+    --fp-track: rgba(255, 255, 255, 0.12);
 
-    --glass: rgba(255, 255, 255, 0.085);
-    --glass-strong: rgba(255, 255, 255, 0.13);
-    --glass-weak: rgba(255, 255, 255, 0.045);
-    --glass-edge: rgba(255, 255, 255, 0.15);
-    --glass-highlight: rgba(255, 255, 255, 0.2);
-    --glass-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.8);
-    --glass-bar: rgba(26, 27, 34, 0.96);
-    --drawer: rgba(26, 27, 34, 0.96);
+    --glass: #242022;
+    --glass-strong: #282325;
+    --glass-weak: #221e20;
+    --glass-edge: rgba(255, 255, 255, 0.08);
+    --glass-highlight: rgba(255, 255, 255, 0.05);
+    --glass-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+    --glass-bar: #1f1b1d;
+    --drawer: #242022;
 
-    --page: #181920;
+    --page: #1a1718;
     --page-lights:
-      radial-gradient(560px 560px at -4% -8%, rgba(240, 38, 21, 0.2), transparent 70%),
-      radial-gradient(520px 520px at 104% 46%, rgba(160, 20, 12, 0.24), transparent 70%),
-      radial-gradient(460px 460px at 52% 112%, rgba(250, 183, 1, 0.1), transparent 70%),
-      radial-gradient(460px 460px at 30% 44%, rgba(120, 124, 135, 0.18), transparent 70%);
-    --page-grid: rgba(255, 255, 255, 0.03);
+      radial-gradient(700px 520px at 0% 0%, rgba(202, 16, 38, 0.07), transparent 70%);
+    --page-grid: transparent;
 
     color-scheme: dark;
   }
@@ -111,8 +109,8 @@
 
   /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Blanco â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   html.theme-blanco {
-    /* Estilo de los reportes FP: fondo gris rosado, tarjetas blancas y rojo #ca1026 */
-    --background: 330 9% 96%;
+    /* Tema "Gris" (el de inicio): fondo gris marcado, tarjetas blancas y rojo #ca1026 */
+    --background: 330 4% 89%;
     --foreground: 285 7% 12%;
     --card: 0 0% 100%;
     --card-foreground: 285 7% 12%;
@@ -133,20 +131,20 @@
     --fp-sunken: #faf8f9;
     --fp-icon-tile: #ffffff;
     --fp-head-bg: #f4eff1;
-    --fp-line: #e8e3e6;
-    --fp-line-strong: #d6cfd3;
+    --fp-line: #dfd9dc;
+    --fp-line-strong: #cbc4c8;
     --fp-track: #efebed;
 
     --glass: #ffffff;
     --glass-strong: #ffffff;
     --glass-weak: #ffffff;
-    --glass-edge: #e8e3e6;
+    --glass-edge: #dcd6d9;
     --glass-highlight: transparent;
     --glass-shadow: 0 4px 14px rgba(42, 10, 16, 0.04);
     --glass-bar: #ffffff;
     --drawer: #ffffff;
 
-    --page: #f6f4f5;
+    --page: #e4e2e3;
     --page-lights: none;
     --page-grid: transparent;
 
@@ -377,11 +375,11 @@ html.theme-negro .hover\:text-slate-700:hover {
 }
 html.theme-negro .focus-visible\:ring-offset-white:focus-visible,
 html.theme-negro .focus\:ring-offset-white:focus {
-  --tw-ring-offset-color: #181920;
+  --tw-ring-offset-color: #1a1718;
 }
 html.theme-negro select option {
-  background: #22232b;
-  color: #f4f2f0;
+  background: #242022;
+  color: #f5f1f2;
 }
 
 /* â”€â”€ Gris y Blanco: variantes claras como vidrio â”€â”€ */
@@ -542,14 +540,11 @@ html.fp #main-content::before {
 }
 
 /* Entrada escalonada de los paneles de cada pantalla */
+/* Sin animación de entrada: si la pestaña está en segundo plano la animación no corre
+   y los paneles se quedaban invisibles (opacidad 0). El contenido aparece de inmediato. */
 html.fp main > * > * {
-  animation: fp-entra 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: none;
 }
-html.fp main > * > *:nth-child(2) { animation-delay: 0.06s; }
-html.fp main > * > *:nth-child(3) { animation-delay: 0.12s; }
-html.fp main > * > *:nth-child(4) { animation-delay: 0.18s; }
-html.fp main > * > *:nth-child(5) { animation-delay: 0.24s; }
-html.fp main > * > *:nth-child(n + 6) { animation-delay: 0.3s; }
 
 /* Paneles: el borde se enciende con el rojo FP al pasar el puntero */
 html.fp .glass {
@@ -1054,7 +1049,13 @@ html.theme-gris main span[aria-hidden="true"][class*="rotate-45"] {
 /* Menú lateral en los tonos guinda de la franja (en todos los temas):
    se redefinen los colores de texto y superficie solo dentro del menú. */
 html.fp .menu-fp {
-  background: linear-gradient(180deg, #4a0410 0%, #3a030d 100%);
+  /* Rombos de marca muy tenues + luz roja abajo + degradado guinda */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Crect x='11' y='11' width='6' height='6' rx='1' transform='rotate(45 14 14)' fill='%23ffffff' fill-opacity='0.035'/%3E%3C/svg%3E"),
+    radial-gradient(120% 45% at 0% 100%, rgba(202, 16, 38, 0.45), transparent 70%),
+    radial-gradient(90% 30% at 100% 0%, rgba(255, 255, 255, 0.06), transparent 70%),
+    linear-gradient(180deg, #4a0410 0%, #380309 55%, #2a0207 100%);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
   color: #fff;
   --foreground: 0 0% 100%;
   --muted: 0 0% 100% / 0.12;
@@ -1072,7 +1073,7 @@ html.fp .menu-fp {
   --glass-highlight: transparent;
 }
 html.fp .menu-fp nav a[aria-current="page"] {
-  box-shadow: inset 3px 0 0 #fff;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.7);
 }
 html.fp .menu-fp nav a[aria-current="page"] svg {
   filter: none;
@@ -1172,8 +1173,9 @@ html.theme-blanco textarea:focus-visible {
   border-color: #ca1026;
   box-shadow: 0 0 0 3px rgba(202, 16, 38, 0.15);
 }
-html.theme-blanco #app-sidebar nav a[aria-current="page"] {
-  box-shadow: inset 3px 0 0 #ca1026;
+html.theme-blanco #app-sidebar nav a[aria-current="page"],
+html.fp #app-sidebar nav a[aria-current="page"] {
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.7);
 }
 html.theme-blanco #app-sidebar nav a[aria-current="page"] svg {
   filter: none;
@@ -1206,4 +1208,66 @@ html.theme-blanco main .bg-\[\#F02615\] {
 }
 html.theme-blanco main [style*="box-shadow"][aria-hidden="true"] {
   box-shadow: none !important;
+}
+
+/* Login: acercamiento lento de la foto del centro de distribución */
+@keyframes fp-acerca {
+  from { transform: scale(1); }
+  to   { transform: scale(1.07); }
+}
+.login-foto {
+  transform-origin: 60% 40%;
+  animation: fp-acerca 24s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-foto { animation: none; }
+}
+
+/* Negro: mismo criterio sobrio que Blanco (tarjetas planas grafito, sin efectos) */
+html.theme-negro::after,
+html.theme-negro body::after,
+html.theme-negro #main-content::before {
+  display: none;
+}
+html.theme-negro body::before {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html.theme-negro .glass,
+html.theme-negro main .glass {
+  background: #242022;
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+}
+html.theme-negro .glass::before,
+html.theme-negro .glass-edge::before,
+html.theme-negro .glass-edge::after {
+  display: none;
+}
+html.theme-negro main .glass[class*="!shadow"],
+html.theme-negro main [class*="!shadow"] {
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow) !important;
+}
+html.theme-negro .dark\:bg-zinc-900 {
+  background-image: none;
+  background-color: #242022;
+  box-shadow: var(--glass-shadow);
+}
+html.theme-negro thead > tr:first-child {
+  background-color: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 -1px 0 var(--fp-line);
+}
+html.theme-negro tbody tr:hover,
+html.theme-negro main tbody tr:hover {
+  background-color: rgba(202, 16, 38, 0.1);
+  box-shadow: inset 3px 0 0 #ca1026;
+}
+html.theme-negro header.glass-bar h1,
+html.theme-negro .eyebrow,
+html.theme-negro .tabular-nums.font-extrabold,
+html.theme-negro .text-2xl.font-extrabold {
+  text-shadow: none;
 }

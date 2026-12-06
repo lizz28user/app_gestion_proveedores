@@ -267,16 +267,15 @@ export function SidebarContent({
                       onClick={() => toggleSection(section.id)}
                       aria-expanded={isOpen}
                       aria-controls={`${sectionIdPrefix}-${section.id}`}
-                      className={`flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[10px] font-bold uppercase tracking-[0.1em] transition-colors hover:bg-fp-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                        sectionHasActive ? "text-fp-dim" : "text-fp-faint"
+                      className={`mt-2 flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[10px] font-extrabold uppercase tracking-[0.06em] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+                        sectionHasActive ? "text-[#ffc2cb]" : "text-white/50"
                       }`}
                     >
                       <SectionIcon className="size-3.5 shrink-0" />
-                      <span className="min-w-0 flex-1 truncate">
-                        {section.title}
-                      </span>
+                      <span className="shrink truncate">{section.title}</span>
+                      <span aria-hidden="true" className="h-px min-w-0 flex-1 bg-gradient-to-r from-white/20 to-transparent" />
                       <ChevronIcon
-                        className={`size-3.5 shrink-0 text-fp-faint transition-transform duration-200 ${
+                        className={`size-3.5 shrink-0 text-white/50 transition-transform duration-200 ${
                           isOpen ? "rotate-180" : ""
                         }`}
                       />
@@ -306,7 +305,7 @@ export function SidebarContent({
         </ul>
       </nav>
 
-      <div className="shrink-0 border-t border-fp-line p-3">
+      <div className="shrink-0 p-3">
         {collapsed ? (
           <div className="flex flex-col items-center gap-2">
             <span
@@ -326,17 +325,20 @@ export function SidebarContent({
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-3 rounded-xl border border-fp-line bg-fp-surface px-2.5 py-2">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-xs font-extrabold text-[#97091b]">
+          <div className="flex items-center gap-3 rounded-2xl bg-white/[0.08] px-2.5 py-2.5 ring-1 ring-inset ring-white/15">
+            <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-white to-[#ffd6dc] text-xs font-extrabold text-[#7a0716] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.6)]">
               {iniciales}
+              <span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-[#2FBF71] ring-2 ring-[#3a030d]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-foreground">
+              <p className="truncate text-sm font-bold text-white">
                 {nombreCompleto}
               </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {rolVisible}
-              </p>
+              {rolVisible ? (
+                <p className="mt-0.5 inline-flex max-w-full truncate rounded-full bg-white/10 px-2 py-px text-[10.5px] font-semibold text-white/80">
+                  {rolVisible}
+                </p>
+              ) : null}
             </div>
             <button
               type="button"
@@ -373,27 +375,29 @@ function SidebarLink({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       title={collapsed ? item.label : undefined}
-      className={`group relative flex h-11 items-center rounded-xl border text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-        collapsed ? "justify-center px-1.5" : "gap-3 px-2"
+      className={`group relative flex h-11 items-center rounded-xl text-[13.5px] transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+        collapsed ? "justify-center px-1.5" : "gap-3 px-2 pr-3"
       } ${
         active
-          ? "border-transparent bg-[#ca1026] font-bold text-white"
-          : "border-transparent text-fp-dim hover:bg-fp-surface-hover hover:text-fp-ink"
+          ? "bg-white font-bold text-[#7a0716] shadow-[0_10px_24px_-12px_rgba(0,0,0,0.7)]"
+          : "font-medium text-white/80 hover:bg-white/[0.08] hover:text-white"
       }`}
     >
       <span
         aria-hidden="true"
-        className="flex size-8 shrink-0 items-center justify-center rounded-full border transition-transform group-hover:scale-105"
-        style={{
-          color: active ? "#ffffff" : "rgba(255,255,255,0.88)",
-          background: active ? "rgba(255,255,255,0.16)" : "var(--fp-icon-tile)",
-          borderColor: "rgba(255,255,255,0.16)",
-          
-        }}
+        className="flex size-8 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-105"
+        style={
+          active
+            ? { color: "#ffffff", background: "linear-gradient(135deg, #ca1026, #7a0716)" }
+            : { color: item.color, background: "rgba(255,255,255,0.08)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)" }
+        }
       >
         <Icon className="size-[17px]" />
       </span>
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      {!collapsed && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
+      {active && !collapsed ? (
+        <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[#ca1026]" />
+      ) : null}
     </Link>
   );
 }
